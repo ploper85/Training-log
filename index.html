@@ -10,6 +10,7 @@
 <title>운동기록</title>
 <style>
 :root {
+  color-scheme: light dark;
   --ground: #F6F7F9;
   --card: #FFFFFF;
   --fill: #F1F2F5;
@@ -69,7 +70,7 @@ body {
 }
 
 .app {
-  max-width: 720px;
+  max-width: 860px;
   margin: 0 auto;
   padding: 16px 16px 0;
 }
@@ -500,54 +501,230 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   height: 100%;
   display: block;
 }
+/* Compact per-exercise chart cards (at-a-glance grid) */
 .ex-charts {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+@media (min-width: 640px) {
+  .ex-charts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 }
 .ex-chart-card {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 3px;
+  padding: 10px 12px 8px;
+  border-radius: 16px;
+  cursor: pointer;
+  transition: background-color 120ms ease-out;
 }
+.ex-chart-card:active { background: var(--fill); }
+.ex-chart-card.expanded { background: var(--fill); }
+.ex-chart-card.expanded canvas { background: transparent; }
 .ex-chart-head {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 8px;
 }
 .ex-chart-title {
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-size: 15px;
+  gap: 6px;
+  font-size: 14px;
   font-weight: 700;
   min-width: 0;
 }
+.ex-chart-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .ex-chart-total {
   flex-shrink: 0;
-  font-size: 20px;
+  font-size: 17px;
   font-weight: 800;
   letter-spacing: -0.02em;
   white-space: nowrap;
 }
-.ex-chart-total span {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--quiet);
-  margin-left: 2px;
-}
 .ex-chart-meta {
-  font-size: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 6px;
+  font-size: 11px;
+  line-height: 1.35;
   color: var(--quiet);
+  min-width: 0;
+}
+.ex-chart-meta span { white-space: nowrap; }
+.ex-chart-meta span + span::before {
+  content: "· ";
+  color: var(--faint);
 }
 .ex-chart-card .chart-wrap {
-  height: 150px;
+  height: 58px;
+  margin-top: 2px;
+}
+.ex-chart-detail {
+  display: none;
+  flex-wrap: wrap;
+  gap: 4px 5px;
+  padding-top: 4px;
+}
+.ex-chart-card.expanded .ex-chart-detail { display: flex; }
+.ex-chart-detail-item {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--quiet);
+  background: var(--card);
+  border-radius: 999px;
+  padding: 3px 8px;
+  white-space: nowrap;
 }
 .sec-head.plain {
   padding: 0 4px;
   margin-bottom: 0;
-} 
+}
+.metric-toggle {
+  display: inline-flex;
+  background: var(--card);
+  border-radius: 999px;
+  padding: 2px;
+  gap: 2px;
+  flex-shrink: 0;
+}
+.metric-toggle button {
+  min-height: 34px;
+  padding: 0 11px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--quiet);
+  white-space: nowrap;
+}
+.metric-toggle button.active {
+  background: var(--key);
+  color: var(--on-key);
+}
+#view-stats { gap: 10px; }
+#view-stats .hero { padding: 16px; gap: 12px; }
+#view-stats .hero-breakdown.compact {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+}
+.hero-breakdown.compact .hero-bd-row {
+  padding: 6px 8px;
+  gap: 6px;
+  border-radius: 10px;
+  min-width: 0;
+}
+.hero-breakdown.compact .hero-bd-name { font-size: 12px; font-weight: 600; }
+.hero-breakdown.compact .hero-bd-val {
+  font-size: 12px;
+  font-weight: 800;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.hero-bd-w {
+  font-size: 12px;
+  font-weight: 600;
+  color: rgb(255 255 255 / .8);
+  letter-spacing: 0;
+}
+.hero-breakdown.compact .hero-bd-w { font-size: 11px; }
+.hero-session {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: rgb(255 255 255 / .12);
+  border-radius: 10px;
+  padding: 7px 10px;
+  font-size: 12px;
+}
+.hero-session-lbl { color: rgb(255 255 255 / .72); font-weight: 600; flex-shrink: 0; }
+.hero-session-val { color: #FFFFFF; font-weight: 700; text-align: right; min-width: 0; }
+
+/* Session time bar (record tab) */
+.session-card { padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+.session-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.session-title { font-size: 13px; font-weight: 700; margin: 0; color: var(--text); }
+.session-total { font-size: 12px; font-weight: 700; color: var(--quiet); white-space: nowrap; }
+.session-total.on { color: var(--accent); }
+.session-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+.session-field {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--fill);
+  border-radius: 12px;
+  padding: 4px 5px 4px 10px;
+  min-width: 0;
+  min-height: 48px;
+}
+.session-field-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.session-lbl { font-size: 10px; font-weight: 600; color: var(--quiet); line-height: 1.3; }
+.time-input {
+  width: 100%;
+  min-width: 0;
+  height: 30px;
+  padding: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text);
+  background: none;
+  border-radius: 0;
+  letter-spacing: -0.01em;
+  color-scheme: light dark;
+}
+.time-input::-webkit-calendar-picker-indicator { opacity: .5; cursor: pointer; margin-left: 0; padding: 0; }
+.now-btn {
+  flex-shrink: 0;
+  min-height: 38px;
+  padding: 0 9px;
+  border-radius: 9px;
+  background: var(--card);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.now-btn:active { background: var(--fill-strong); }
+
+/* Weight (kg) picker in sheet */
+.weight-row { display: flex; align-items: center; gap: 8px; }
+.weight-row .big-input { flex: 1; min-width: 0; font-size: 22px; }
+.weight-unit { font-size: 15px; font-weight: 700; color: var(--quiet); flex-shrink: 0; padding-right: 4px; }
+.weight-chips {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
+}
+.weight-chip { min-height: 40px; font-size: 12.5px; padding: 0 2px; }
+.weight-chip.active { background: var(--key); color: var(--on-key); }
+.weight-preview {
+  margin: 8px 0 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--quiet);
+  line-height: 1.4;
+  min-height: 18px;
+}
+.weight-preview.on { color: var(--accent); }
+.log-weight {
+  display: inline-flex;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-radius: 999px;
+  padding: 3px 9px;
+}
 
 /* Rest time picker in sheet */
 .rest-chips {
@@ -1030,6 +1207,29 @@ button:focus-visible, input:focus-visible, select:focus-visible {
       <div class="hero-breakdown" id="recExTotals" style="display:none"></div>
     </div>
 
+    <div class="card session-card">
+      <div class="session-head">
+        <h2 class="session-title" id="sessionTitle">오늘의 운동 시간</h2>
+        <span class="session-total" id="sessionTotal">기록 전</span>
+      </div>
+      <div class="session-row">
+        <div class="session-field">
+          <label class="session-field-main" for="sessionStart">
+            <span class="session-lbl">시작 시간</span>
+            <input id="sessionStart" class="time-input" type="time" aria-label="운동 시작 시간">
+          </label>
+          <button type="button" id="sessionStartNow" class="now-btn">지금</button>
+        </div>
+        <div class="session-field">
+          <label class="session-field-main" for="sessionEnd">
+            <span class="session-lbl">종료 시간</span>
+            <input id="sessionEnd" class="time-input" type="time" aria-label="운동 종료 시간">
+          </label>
+          <button type="button" id="sessionEndNow" class="now-btn">지금</button>
+        </div>
+      </div>
+    </div>
+
     <div class="card">
       <div class="sec-head">
         <h2 class="sec-title">운동 목록</h2>
@@ -1096,12 +1296,16 @@ button:focus-visible, input:focus-visible, select:focus-visible {
           <div class="hero-stat-lbl">운동 종목</div>
         </div>
       </div>
-      <div class="hero-breakdown" id="statExTotals" style="display:none"></div>
+      <div class="hero-session" id="statSession" style="display:none"></div>
+      <div class="hero-breakdown compact" id="statExTotals" style="display:none"></div>
     </div>
 
     <div class="sec-head plain">
       <h2 class="sec-title">운동 항목별 그래프</h2>
-      <span class="sec-sub" id="chartSub"></span>
+      <div class="metric-toggle" id="metricToggle" role="group" aria-label="그래프 기준">
+        <button type="button" data-metric="count" class="active">횟수/시간</button>
+        <button type="button" data-metric="weight">총 중량</button>
+      </div>
     </div>
     <div id="statCharts" class="ex-charts"></div>
   </section>
@@ -1248,6 +1452,23 @@ button:focus-visible, input:focus-visible, select:focus-visible {
     </div>
 
     <div>
+      <label class="field-label" for="logWeightInput">중량 (kg)</label>
+      <div class="weight-row">
+        <input id="logWeightInput" class="big-input" type="number" inputmode="decimal" min="0" step="0.5" value="0" placeholder="0" aria-label="중량 kg">
+        <span class="weight-unit">kg</span>
+      </div>
+      <div style="height:8px"></div>
+      <div id="weightChips" class="weight-chips">
+        <button type="button" class="quick-chip weight-chip" data-w="0">맨몸</button>
+        <button type="button" class="quick-chip weight-chip" data-w="10">10kg</button>
+        <button type="button" class="quick-chip weight-chip" data-w="20">20kg</button>
+        <button type="button" class="quick-chip weight-chip" data-w="40">40kg</button>
+        <button type="button" class="quick-chip weight-chip" data-w="60">60kg</button>
+      </div>
+      <p class="weight-preview" id="weightPreview"></p>
+    </div>
+
+    <div>
       <span class="field-label">세트 수</span>
       <div class="seg seg-3" id="setCountSeg" style="grid-template-columns:repeat(4,1fr)">
         <button data-sets="1" class="active">1세트</button>
@@ -1345,6 +1566,8 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   let statPeriod = 'week'; // day | week | month | year
   let statAnchor = new Date();
   let statExFilter = 'all';
+  let statMetric = 'count'; // count (횟수/시간) | weight (총 중량)
+  let expandedChartId = null;
   let activeLogExId = null;
   let activeSets = 1;
   let activeRestSec = 0;
@@ -1468,6 +1691,141 @@ button:focus-visible, input:focus-visible, select:focus-visible {
     return parts.length ? parts.join(' ') : '0초';
   }
 
+  // --- Session (workout start/end) helpers ---
+  // Stored separately in 'session_YYYY-MM-DD' as { start: "HH:MM", end: "HH:MM" }
+  // so the existing log_YYYY-MM-DD entries are never touched.
+  function padTimeOnHour(t) {
+    const m = /^(\d{1,2}):(\d{2})$/.exec(String(t || '').trim());
+    if (!m) return '';
+    const h = Number(m[1]), mi = Number(m[2]);
+    if (h > 23 || mi > 59) return '';
+    return `${pad2(h)}:${m[2]}`;
+  }
+  function getSession(dateStr) {
+    try {
+      const raw = localStorage.getItem('session_' + dateStr);
+      if (!raw) return null;
+      const s = JSON.parse(raw);
+      if (!s || typeof s !== 'object') return null;
+      const start = padTimeOnHour(s.start);
+      const end = padTimeOnHour(s.end);
+      if (!start && !end) return null;
+      return { start, end };
+    } catch (_) {
+      return null;
+    }
+  }
+  function saveSession(dateStr, start, end) {
+    const s = padTimeOnHour(start);
+    const e = padTimeOnHour(end);
+    if (!s && !e) {
+      localStorage.removeItem('session_' + dateStr);
+      return;
+    }
+    const obj = {};
+    if (s) obj.start = s;
+    if (e) obj.end = e;
+    localStorage.setItem('session_' + dateStr, JSON.stringify(obj));
+  }
+  function timeStrToMin(t) {
+    const s = padTimeOnHour(t);
+    if (!s) return null;
+    return Number(s.slice(0, 2)) * 60 + Number(s.slice(3, 5));
+  }
+  function sessionMinutes(s) {
+    if (!s) return 0;
+    const a = timeStrToMin(s.start);
+    const b = timeStrToMin(s.end);
+    if (a == null || b == null) return 0;
+    let diff = b - a;
+    if (diff < 0) diff += 24 * 60; // crosses midnight
+    return diff;
+  }
+  function formatDuration(min) {
+    min = Math.max(0, Math.round(Number(min) || 0));
+    const h = Math.floor(min / 60);
+    const m = min % 60;
+    if (h && m) return `${h}시간 ${m}분`;
+    if (h) return `${h}시간`;
+    return `${m}분`;
+  }
+  function getAllSessionDates() {
+    const dates = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith('session_')) dates.push(k.slice(8));
+    }
+    return dates.sort();
+  }
+  // Session summary for a period range:
+  // day -> "18:30 – 19:45 (1시간 15분)" / week~year -> accumulated duration of recorded days
+  function getSessionInfo(period, range) {
+    const dates = getAllSessionDates().filter(ds => ds >= range.start && ds <= range.end);
+    if (!dates.length) return null;
+    const list = [];
+    for (const ds of dates) {
+      const s = getSession(ds);
+      if (s) list.push({ date: ds, start: s.start, end: s.end, mins: sessionMinutes(s) });
+    }
+    if (!list.length) return null;
+    if (period === 'day') {
+      const s = list[0];
+      if (s.start && s.end) {
+        return {
+          totalMin: s.mins, days: 1,
+          rangeText: `${s.start} – ${s.end}`,
+          durationText: formatDuration(s.mins),
+          text: `${s.start} – ${s.end} (${formatDuration(s.mins)})`
+        };
+      }
+      const t = s.start ? `${s.start} 시작` : `${s.end} 종료`;
+      return { totalMin: 0, days: 0, rangeText: '', durationText: '', text: t };
+    }
+    let totalMin = 0;
+    const full = list.filter(s => s.start && s.end);
+    for (const s of full) totalMin += s.mins;
+    if (full.length === 1) {
+      const s = full[0];
+      return {
+        totalMin, days: 1,
+        rangeText: `${s.start} – ${s.end}`,
+        durationText: formatDuration(totalMin),
+        text: `${s.start} – ${s.end} (${formatDuration(totalMin)})`
+      };
+    }
+    if (totalMin > 0) {
+      return {
+        totalMin, days: full.length, rangeText: '',
+        durationText: formatDuration(totalMin),
+        text: `총 운동시간 ${formatDuration(totalMin)} · ${full.length}일`
+      };
+    }
+    return null;
+  }
+
+  // --- Weight (kg) helpers ---
+  function normWeight(v) {
+    const n = Number(String(v == null ? '' : v).replace(',', '.'));
+    if (!isFinite(n) || n <= 0) return 0;
+    return Math.round(n * 100) / 100;
+  }
+  function fmtNum(v) {
+    const n = Math.round((Number(v) || 0) * 10) / 10;
+    return n.toLocaleString('ko-KR', { maximumFractionDigits: 1 });
+  }
+  function fmtKg(v) { return fmtNum(v) + 'kg'; }
+  // Volume (kg) of one entry: reps unit -> weight x reps x sets; time unit -> weight itself (max weight)
+  function entryVolume(e, ex) {
+    const w = Number(e && e.weightKg) || 0;
+    if (w <= 0) return 0;
+    if (!ex || ex.unit === '회') return w * (Number(e.value) || 0) * Math.max(1, (e && e.sets) || 1);
+    return w;
+  }
+  function exWeightTotalText(r) {
+    if (!r || !(r.maxW > 0)) return '';
+    return r.ex.unit === '회' ? fmtKg(r.vol) : `최고 ${fmtKg(r.maxW)}`;
+  }
+
   // --- Toast ---
   let toastTimer = null;
   function showToast(msg) {
@@ -1506,11 +1864,17 @@ button:focus-visible, input:focus-visible, select:focus-visible {
       const rest = entryRestTotal(e);
       totalSets += sets;
       totalRest += rest;
-      if (!byEx[e.exId]) byEx[e.exId] = { total: 0, sets: 0, best: 0, rest: 0, ex };
+      if (!byEx[e.exId]) byEx[e.exId] = { total: 0, sets: 0, best: 0, rest: 0, ex, vol: 0, maxW: 0, weightedSets: 0 };
       byEx[e.exId].total += tot;
       byEx[e.exId].sets += sets;
       byEx[e.exId].rest += rest;
       if ((e.value || 0) > byEx[e.exId].best) byEx[e.exId].best = e.value || 0;
+      const ew = Number(e.weightKg) || 0;
+      if (ew > 0) {
+        if (ew > byEx[e.exId].maxW) byEx[e.exId].maxW = ew;
+        byEx[e.exId].weightedSets += sets;
+        if (ex.unit === '회') byEx[e.exId].vol += ew * (e.value || 0) * sets;
+      }
     }
 
     document.getElementById('recTotalRest').textContent = formatRest(totalRest);
@@ -1524,28 +1888,33 @@ button:focus-visible, input:focus-visible, select:focus-visible {
     const recRows = Object.values(byEx).sort((a, b) => b.total - a.total);
     recBd.style.display = recRows.length ? 'flex' : 'none';
     for (const r of recRows) {
+      const wTxt = exWeightTotalText(r);
       const row = document.createElement('div');
       row.className = 'hero-bd-row';
       row.innerHTML = `
         <span class="hero-bd-dot" style="background:${r.ex.color}"></span>
         <span class="hero-bd-name">${escapeHtml(r.ex.name)}</span>
-        <span class="hero-bd-val">${r.total.toLocaleString('ko-KR')}${escapeHtml(r.ex.unit)}</span>
+        <span class="hero-bd-val">${r.total.toLocaleString('ko-KR')}${escapeHtml(r.ex.unit)}${wTxt ? ` <span class="hero-bd-w">· ${wTxt}</span>` : ''}</span>
       `;
       recBd.appendChild(row);
     }
+
+    // Session time bar for the selected date (read-only load; saved only on change/지금)
+    renderSessionBar(selectedDate, isToday);
 
     // Exercise list
     const listEl = document.getElementById('exList');
     listEl.innerHTML = '';
     for (const ex of exercises) {
-      const info = byEx[ex.id] || { total: 0, sets: 0, best: 0 };
+      const info = byEx[ex.id] || { total: 0, sets: 0, best: 0, vol: 0, maxW: 0 };
+      const rowWTxt = info.maxW > 0 ? (ex.unit === '회' ? `총 ${fmtKg(info.vol)}` : `중량 ${fmtKg(info.maxW)}`) : '';
       const btn = document.createElement('button');
       btn.className = 'ex-row';
       btn.innerHTML = `
         <span class="ex-dot" style="background:${ex.color}"></span>
         <span class="ex-info">
           <span class="ex-name-line"><span class="ex-name">${escapeHtml(ex.name)}</span></span>
-          <span class="ex-meta" style="display:block">${info.sets ? `${info.sets}세트 · 최고 ${info.best}${ex.unit}` : '아직 기록 없음'}</span>
+          <span class="ex-meta" style="display:block">${info.sets ? `${info.sets}세트 · 최고 ${info.best}${ex.unit}${rowWTxt ? ' · ' + rowWTxt : ''}` : '아직 기록 없음'}</span>
         </span>
         <span class="ex-val">
           <span class="ex-val-num">${info.total.toLocaleString('ko-KR')}</span><span class="ex-val-unit">${ex.unit}</span>
@@ -1576,6 +1945,13 @@ button:focus-visible, input:focus-visible, select:focus-visible {
         ? (sets > 1 ? `휴식 ${formatRest(restTotal)} · 세트당 ${formatRest(item.restSec)}` : `휴식 ${formatRest(restTotal)}`)
         : '';
       const subParts = [];
+      const itemW = Number(item.weightKg) || 0;
+      if (itemW > 0) {
+        const wBadge = ex.unit === '회'
+          ? `${fmtKg(itemW)} · 총 ${fmtKg(itemW * (item.value || 0) * sets)}`
+          : `${fmtKg(itemW)} · 중량 기록`;
+        subParts.push(`<span class="log-weight">${wBadge}</span>`);
+      }
       if (restTxt) subParts.push(`<span class="log-rest">${restTxt}</span>`);
       if (item.note) subParts.push(`<span class="log-note-inline">${escapeHtml(item.note)}</span>`);
       const row = document.createElement('div');
@@ -1632,6 +2008,56 @@ button:focus-visible, input:focus-visible, select:focus-visible {
     renderRecord();
   });
 
+  // --- Session time bar (record tab) ---
+  const sessionStartInput = document.getElementById('sessionStart');
+  const sessionEndInput = document.getElementById('sessionEnd');
+  function renderSessionBar(dateStr, isToday) {
+    const d = parseDateStr(dateStr);
+    document.getElementById('sessionTitle').textContent = isToday ? '오늘의 운동 시간' : `${d.getMonth() + 1}/${d.getDate()} 운동 시간`;
+    const s = getSession(dateStr);
+    sessionStartInput.value = s ? s.start : '';
+    sessionEndInput.value = s ? s.end : '';
+    updateSessionTotal();
+  }
+  function updateSessionTotal() {
+    const el = document.getElementById('sessionTotal');
+    const start = sessionStartInput.value || '';
+    const end = sessionEndInput.value || '';
+    if (start && end) {
+      el.textContent = `총 ${formatDuration(sessionMinutes({ start, end }))}`;
+      el.classList.add('on');
+    } else if (start) {
+      el.textContent = '진행 중';
+      el.classList.remove('on');
+    } else if (end) {
+      el.textContent = '시작 시간을 입력하세요';
+      el.classList.remove('on');
+    } else {
+      el.textContent = '기록 전';
+      el.classList.remove('on');
+    }
+  }
+  function onSessionChange() {
+    saveSession(selectedDate, sessionStartInput.value || '', sessionEndInput.value || '');
+    updateSessionTotal();
+  }
+  sessionStartInput.addEventListener('change', onSessionChange);
+  sessionEndInput.addEventListener('change', onSessionChange);
+  function nowHHMM() {
+    const t = new Date();
+    return `${pad2(t.getHours())}:${pad2(t.getMinutes())}`;
+  }
+  document.getElementById('sessionStartNow').addEventListener('click', () => {
+    sessionStartInput.value = nowHHMM();
+    onSessionChange();
+    showToast(`시작 시간 ${sessionStartInput.value} 저장`);
+  });
+  document.getElementById('sessionEndNow').addEventListener('click', () => {
+    sessionEndInput.value = nowHHMM();
+    onSessionChange();
+    showToast(`종료 시간 ${sessionEndInput.value} 저장`);
+  });
+
   // Hero share shortcuts
   document.getElementById('heroToShareBtn').addEventListener('click', () => {
     sharePeriod = 'day';
@@ -1662,7 +2088,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
       const b = document.createElement('button');
       b.className = 'quick-chip';
       b.textContent = `${p}${ex.unit}`;
-      b.addEventListener('click', () => { inp.value = p; });
+      b.addEventListener('click', () => { inp.value = p; updateWeightPreview(); });
       qc.appendChild(b);
     }
 
@@ -1671,6 +2097,8 @@ button:focus-visible, input:focus-visible, select:focus-visible {
     activeRestSec = Math.max(0, parseInt(sessionStorage.getItem('bw_rest_last') || '0', 10) || 0);
     syncRestUI();
     document.getElementById('logNoteInput').value = '';
+    document.getElementById('logWeightInput').value = '0';
+    updateWeightPreview();
 
     // Delete custom exercise toggle
     const delBtn = document.getElementById('deleteExBtn');
@@ -1691,15 +2119,46 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   document.getElementById('valMinusBtn').addEventListener('click', () => {
     const inp = document.getElementById('logValueInput');
     inp.value = Math.max(1, (parseInt(inp.value, 10) || 1) - 1);
+    updateWeightPreview();
   });
   document.getElementById('valPlusBtn').addEventListener('click', () => {
     const inp = document.getElementById('logValueInput');
     inp.value = (parseInt(inp.value, 10) || 0) + 1;
+    updateWeightPreview();
   });
+  document.getElementById('logValueInput').addEventListener('input', updateWeightPreview);
   document.querySelectorAll('#setCountSeg button').forEach(b => b.addEventListener('click', () => {
     activeSets = Number(b.dataset.sets);
     document.querySelectorAll('#setCountSeg button').forEach(x => x.classList.toggle('active', x === b));
     updateRestPreview();
+    updateWeightPreview();
+  }));
+
+  // --- Weight (kg) UI in sheet ---
+  const weightInput = document.getElementById('logWeightInput');
+  function updateWeightPreview() {
+    const w = normWeight(weightInput.value);
+    const ex = activeLogExId ? getExById(activeLogExId) : null;
+    const val = Math.max(1, parseInt(document.getElementById('logValueInput').value, 10) || 0);
+    const sets = Math.max(1, activeSets);
+    const el = document.getElementById('weightPreview');
+    document.querySelectorAll('#weightChips .weight-chip').forEach(b => b.classList.toggle('active', Number(b.dataset.w) === w));
+    if (!w) {
+      el.textContent = '맨몸(0kg)은 중량 없이 기록돼요.';
+      el.classList.remove('on');
+      return;
+    }
+    if (ex && ex.unit !== '회') {
+      el.textContent = `중량 기록: ${fmtKg(w)} · 최고 중량으로 표시`;
+    } else {
+      el.textContent = `예상 볼륨: ${fmtKg(w)} × ${val}${ex ? ex.unit : '회'} × ${sets}세트 = ${fmtKg(w * val * sets)}`;
+    }
+    el.classList.add('on');
+  }
+  weightInput.addEventListener('input', updateWeightPreview);
+  document.querySelectorAll('#weightChips .weight-chip').forEach(b => b.addEventListener('click', () => {
+    weightInput.value = b.dataset.w;
+    updateWeightPreview();
   }));
 
   // --- Rest time UI ---
@@ -1757,6 +2216,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
     const val = Math.max(1, parseInt(document.getElementById('logValueInput').value, 10) || 0);
     const note = document.getElementById('logNoteInput').value.trim();
     const restSec = Math.max(0, activeRestSec);
+    const weightKg = normWeight(weightInput.value);
     const entries = getDayEntries(selectedDate);
     const entry = {
       id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
@@ -1767,6 +2227,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
       ts: Date.now()
     };
     if (restSec > 0) entry.restSec = restSec;
+    if (weightKg > 0) entry.weightKg = weightKg;
     entries.push(entry);
     saveDayEntries(selectedDate, entries);
     try { sessionStorage.setItem('bw_rest_last', String(restSec)); } catch (_) {}
@@ -1774,7 +2235,8 @@ button:focus-visible, input:focus-visible, select:focus-visible {
     const restTotal = entryRestTotal(entry);
     closeLogSheet();
     renderRecord();
-    showToast(`${ex.name} ${val}${ex.unit} × ${activeSets}세트${restTotal ? ' · 휴식 ' + formatRest(restTotal) : ''} 저장!`);
+    const wToast = weightKg > 0 ? ` · ${fmtKg(weightKg)}${ex.unit === '회' ? ' (' + fmtKg(weightKg * val * activeSets) + ')' : ''}` : '';
+    showToast(`${ex.name} ${val}${ex.unit} × ${activeSets}세트${wToast}${restTotal ? ' · 휴식 ' + formatRest(restTotal) : ''} 저장!`);
   });
 
   // --- Add Custom Exercise Sheet ---
@@ -1887,7 +2349,12 @@ button:focus-visible, input:focus-visible, select:focus-visible {
         totalSets += sets;
         totalRest += rest;
         if (!byEx[e.exId]) {
-          byEx[e.exId] = { total: 0, sets: 0, days: new Set(), best: 0, rest: 0, ex, byDate: {}, byMonth: new Array(12).fill(0), dayEntries: {} };
+          byEx[e.exId] = {
+            total: 0, sets: 0, days: new Set(), best: 0, rest: 0, ex,
+            byDate: {}, byMonth: new Array(12).fill(0), dayEntries: {},
+            vol: 0, maxW: 0, weightedSets: 0, wDays: new Set(),
+            byDateW: {}, byMonthW: new Array(12).fill(0)
+          };
         }
         const b = byEx[e.exId];
         b.total += val;
@@ -1896,32 +2363,137 @@ button:focus-visible, input:focus-visible, select:focus-visible {
         b.rest += rest;
         if ((e.value || 0) > b.best) b.best = e.value || 0;
         b.byDate[ds] = (b.byDate[ds] || 0) + val;
-        b.byMonth[parseInt(ds.slice(5, 7), 10) - 1] += val;
+        const mi = parseInt(ds.slice(5, 7), 10) - 1;
+        b.byMonth[mi] += val;
         if (!b.dayEntries[ds]) b.dayEntries[ds] = [];
         b.dayEntries[ds].push(e);
+        const w = Number(e.weightKg) || 0;
+        if (w > 0) {
+          if (w > b.maxW) b.maxW = w;
+          b.weightedSets += sets;
+          b.wDays.add(ds);
+          if (ex.unit === '회') {
+            const wv = w * (e.value || 0) * sets;
+            b.vol += wv;
+            b.byDateW[ds] = (b.byDateW[ds] || 0) + wv;
+            b.byMonthW[mi] += wv;
+          } else {
+            // non-rep unit (초/분): track max weight per bucket
+            if (w > b.vol) b.vol = w;
+            b.byDateW[ds] = Math.max(b.byDateW[ds] || 0, w);
+            b.byMonthW[mi] = Math.max(b.byMonthW[mi], w);
+          }
+        }
       }
     }
     return { range, byEx, totalSets, totalRest, workoutDays: workoutDateSet.size };
   }
 
   // --- Stats tab rendering ---
-  function renderHeroBreakdown(elId, rows) {
+  function renderHeroBreakdown(elId, rows, compact) {
     const el = document.getElementById(elId);
     el.innerHTML = '';
-    el.style.display = rows.length ? 'flex' : 'none';
+    el.classList.toggle('compact', !!compact);
+    el.style.display = rows.length ? (compact ? 'grid' : 'flex') : 'none';
     for (const r of rows) {
+      const wTxt = exWeightTotalText(r);
       const row = document.createElement('div');
       row.className = 'hero-bd-row';
       row.innerHTML = `
         <span class="hero-bd-dot" style="background:${r.ex.color}"></span>
         <span class="hero-bd-name">${escapeHtml(r.ex.name)}</span>
-        <span class="hero-bd-val">${r.total.toLocaleString('ko-KR')}${escapeHtml(r.ex.unit)}</span>
+        <span class="hero-bd-val">${r.total.toLocaleString('ko-KR')}${escapeHtml(r.ex.unit)}${wTxt ? ` <span class="hero-bd-w">· ${wTxt}</span>` : ''}</span>
       `;
       el.appendChild(row);
     }
   }
 
   const PERIOD_CHART_SUB = { day: '시간대별', week: '요일별', month: '일별', year: '월별' };
+
+  function chartMainText(r, mode) {
+    if (mode === 'weight') {
+      if (!(r.maxW > 0)) return '중량 없음';
+      return r.ex.unit === '회' ? fmtKg(r.vol) : `최고 ${fmtKg(r.maxW)}`;
+    }
+    return `${r.total.toLocaleString('ko-KR')}${r.ex.unit}`;
+  }
+
+  function chartMetaParts(r, mode) {
+    const parts = [];
+    if (mode === 'weight') {
+      if (r.ex.unit === '회') parts.push(`총 ${r.total.toLocaleString('ko-KR')}${r.ex.unit}`);
+      parts.push(`최고 1세트 ${r.best}${r.ex.unit}`);
+    } else {
+      parts.push(`최고 1세트 ${r.best}${r.ex.unit}`);
+      const wTxt = exWeightTotalText(r);
+      if (wTxt) parts.push(r.ex.unit === '회' ? `총 중량 ${wTxt}` : `최고 중량 ${fmtKg(r.maxW)}`);
+    }
+    if (r.rest > 0) parts.push(`휴식 ${formatRest(r.rest)}`);
+    parts.push(`${r.days.size}일 ${r.sets}세트`);
+    return parts;
+  }
+
+  // Build the series for one exercise card in the current stats period.
+  // count: reps/time per bucket; weight: volume (회) or max weight (초/분) per bucket.
+  function buildChartData(r) {
+    const labels = [], fullLabels = [], count = [], weight = [];
+    const isRep = r.ex.unit === '회';
+    if (statPeriod === 'day') {
+      const ds = toDateStr(statAnchor);
+      const list = (r.dayEntries[ds] || []).slice().sort((a, b) => (a.ts || 0) - (b.ts || 0));
+      for (const e of list) {
+        const t = e.ts ? new Date(e.ts) : null;
+        const lab = t ? `${pad2(t.getHours())}:${pad2(t.getMinutes())}` : '';
+        labels.push(lab);
+        fullLabels.push(lab || '기록');
+        const sets = Math.max(1, e.sets || 1);
+        count.push((e.value || 0) * sets);
+        const w = Number(e.weightKg) || 0;
+        weight.push(w > 0 ? (isRep ? w * (e.value || 0) * sets : w) : 0);
+      }
+    } else if (statPeriod === 'week') {
+      const s = startOfWeek(statAnchor);
+      for (let i = 0; i < 7; i++) {
+        const d = addDays(s, i);
+        const ds = toDateStr(d);
+        labels.push(DOW[d.getDay()]);
+        fullLabels.push(`${d.getMonth() + 1}/${d.getDate()} (${DOW[d.getDay()]})`);
+        count.push(r.byDate[ds] || 0);
+        weight.push(r.byDateW[ds] || 0);
+      }
+    } else if (statPeriod === 'month') {
+      const days = new Date(statAnchor.getFullYear(), statAnchor.getMonth() + 1, 0).getDate();
+      for (let i = 1; i <= days; i++) {
+        const ds = `${statAnchor.getFullYear()}-${pad2(statAnchor.getMonth() + 1)}-${pad2(i)}`;
+        labels.push(i === 1 || i === days || (i % 5 === 0 && i <= days - 3) ? String(i) : '');
+        fullLabels.push(`${statAnchor.getMonth() + 1}/${i}`);
+        count.push(r.byDate[ds] || 0);
+        weight.push(r.byDateW[ds] || 0);
+      }
+    } else {
+      for (let i = 0; i < 12; i++) {
+        labels.push(`${i + 1}`);
+        fullLabels.push(`${i + 1}월`);
+        count.push(r.byMonth[i] || 0);
+        weight.push(r.byMonthW[i] || 0);
+      }
+    }
+    return { labels, fullLabels, count, weight };
+  }
+
+  function chartDetailHtml(r) {
+    const data = buildChartData(r);
+    const unit = r.ex.unit;
+    const items = [];
+    for (let i = 0; i < data.fullLabels.length; i++) {
+      if (data.count[i] > 0 || data.weight[i] > 0) {
+        let txt = `${data.fullLabels[i]} ${data.count[i].toLocaleString('ko-KR')}${unit}`;
+        if (data.weight[i] > 0) txt += ` · ${fmtKg(data.weight[i])}`;
+        items.push(`<span class="ex-chart-detail-item">${escapeHtml(txt)}</span>`);
+      }
+    }
+    return items.length ? items.join('') : '<span class="ex-chart-detail-item">표시할 내역이 없어요</span>';
+  }
 
   function renderStats() {
     // Filter chips
@@ -1940,6 +2512,8 @@ button:focus-visible, input:focus-visible, select:focus-visible {
       chipsEl.appendChild(c);
     }
 
+    document.querySelectorAll('#metricToggle button').forEach(b => b.classList.toggle('active', b.dataset.metric === statMetric));
+
     const st = collectStats(statPeriod, statAnchor, statExFilter);
     document.getElementById('statPeriodBtn').textContent = st.range.label;
     const activeEx = statExFilter === 'all' ? null : getExById(statExFilter);
@@ -1952,40 +2526,72 @@ button:focus-visible, input:focus-visible, select:focus-visible {
     const rows = Object.values(st.byEx).sort((a, b) => b.total - a.total);
     document.getElementById('statExCount').textContent = `${rows.length}종목`;
 
-    renderHeroBreakdown('statExTotals', rows);
+    renderHeroBreakdown('statExTotals', rows, true);
 
-    // Per-exercise charts (one card + canvas per exercise)
+    // Session time (start~end for day, accumulated duration for week/month/year)
+    const sessEl = document.getElementById('statSession');
+    const si = getSessionInfo(statPeriod, st.range);
+    if (si && si.text) {
+      sessEl.style.display = 'flex';
+      sessEl.innerHTML = `<span class="hero-session-lbl">운동 시간</span><span class="hero-session-val">${escapeHtml(si.text)}</span>`;
+    } else {
+      sessEl.style.display = 'none';
+      sessEl.innerHTML = '';
+    }
+
+    // Per-exercise compact chart cards (one card + canvas per exercise)
     const chartsEl = document.getElementById('statCharts');
     chartsEl.innerHTML = '';
-    document.getElementById('chartSub').textContent = rows.length ? `${PERIOD_CHART_SUB[statPeriod]} 추이 · ${rows.length}종목` : '';
+    chartsEl.setAttribute('aria-label', `${PERIOD_CHART_SUB[statPeriod]} 추이 · ${rows.length}종목`);
     if (!rows.length) {
-      chartsEl.innerHTML = '<div class="card"><div class="empty-msg" style="padding:8px">이 기간에는 아직 기록이 없어요.</div></div>';
+      chartsEl.innerHTML = '<div class="card"><div class="empty-msg" style="padding:12px">이 기간에는 아직 기록이 없어요.</div></div>';
       return;
     }
     for (const r of rows) {
+      const expanded = expandedChartId === r.ex.id;
       const card = document.createElement('div');
-      card.className = 'card ex-chart-card';
-      const meta = [];
-      if (r.rest > 0) meta.push(`휴식 ${formatRest(r.rest)}`);
-      meta.push(`최고 1세트 ${r.best}${escapeHtml(r.ex.unit)}`);
-      meta.push(`${r.days.size}일 · ${r.sets}세트`);
+      card.className = 'card ex-chart-card' + (expanded ? ' expanded' : '');
+      card.setAttribute('role', 'button');
+      card.setAttribute('tabindex', '0');
+      card.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+      card.dataset.exId = r.ex.id;
+      const parts = chartMetaParts(r, statMetric).map(p => `<span>${escapeHtml(p)}</span>`).join('');
       card.innerHTML = `
         <div class="ex-chart-head">
-          <div class="ex-chart-title"><span class="ex-dot" style="background:${r.ex.color}"></span><span>${escapeHtml(r.ex.name)}</span></div>
-          <div class="ex-chart-total">${r.total.toLocaleString('ko-KR')}<span>${escapeHtml(r.ex.unit)}</span></div>
+          <div class="ex-chart-title"><span class="ex-dot" style="background:${r.ex.color}"></span><span class="ex-chart-name">${escapeHtml(r.ex.name)}</span></div>
+          <div class="ex-chart-total">${escapeHtml(chartMainText(r, statMetric))}</div>
         </div>
-        <div class="ex-chart-meta">${meta.join(' · ')}</div>
+        <div class="ex-chart-meta">${parts}</div>
         <div class="chart-wrap"><canvas></canvas></div>
+        <div class="ex-chart-detail">${chartDetailHtml(r)}</div>
       `;
+      const toggle = () => {
+        expandedChartId = expandedChartId === r.ex.id ? null : r.ex.id;
+        renderStats();
+      };
+      card.addEventListener('click', toggle);
+      card.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+      });
       chartsEl.appendChild(card);
       drawExChart(card.querySelector('canvas'), r);
     }
   }
 
+  function fmtBarValue(v) {
+    const n = Number(v) || 0;
+    if (n >= 10000) return `${Math.round(n / 1000)}k`;
+    if (n >= 1000) {
+      const k = Math.round(n / 100) / 10;
+      return `${Number.isInteger(k) ? k : k.toFixed(1)}k`;
+    }
+    return String(Math.round(n));
+  }
+
   function drawExChart(canvas, r) {
     const wrap = canvas.parentElement;
     const w = wrap.clientWidth || 320;
-    const h = wrap.clientHeight || 150;
+    const h = wrap.clientHeight || 58;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = Math.round(w * dpr);
     canvas.height = Math.round(h * dpr);
@@ -1998,46 +2604,20 @@ button:focus-visible, input:focus-visible, select:focus-visible {
     const gridColor = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)';
     const barColor = r.ex.color;
 
-    const labels = [];
-    const values = [];
-    if (statPeriod === 'day') {
-      const ds = toDateStr(statAnchor);
-      const list = (r.dayEntries[ds] || []).slice().sort((a, b) => (a.ts || 0) - (b.ts || 0));
-      for (const e of list) {
-        const t = e.ts ? new Date(e.ts) : null;
-        labels.push(t ? `${pad2(t.getHours())}:${pad2(t.getMinutes())}` : '');
-        values.push((e.value || 0) * Math.max(1, e.sets || 1));
-      }
-    } else if (statPeriod === 'week') {
-      const s = startOfWeek(statAnchor);
-      for (let i = 0; i < 7; i++) {
-        const d = addDays(s, i);
-        labels.push(DOW[d.getDay()]);
-        values.push(r.byDate[toDateStr(d)] || 0);
-      }
-    } else if (statPeriod === 'month') {
-      const days = new Date(statAnchor.getFullYear(), statAnchor.getMonth() + 1, 0).getDate();
-      for (let i = 1; i <= days; i++) {
-        const ds = `${statAnchor.getFullYear()}-${pad2(statAnchor.getMonth() + 1)}-${pad2(i)}`;
-        labels.push(i === 1 || i === days || (i % 5 === 0 && i <= days - 3) ? String(i) : '');
-        values.push(r.byDate[ds] || 0);
-      }
-    } else {
-      for (let i = 0; i < 12; i++) {
-        labels.push(`${i + 1}`);
-        values.push(r.byMonth[i] || 0);
-      }
-    }
+    const data = buildChartData(r);
+    const labels = data.labels;
+    const values = statMetric === 'weight' ? data.weight : data.count;
 
     if (!values.length || Math.max(...values) === 0) {
       ctx.fillStyle = textQuiet;
-      ctx.font = '500 13px Pretendard, system-ui, sans-serif';
+      ctx.font = '500 12px Pretendard, system-ui, sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('표시할 데이터가 아직 없어요', w / 2, h / 2);
+      ctx.textBaseline = 'middle';
+      ctx.fillText(statMetric === 'weight' ? '중량 기록이 없어요' : '표시할 데이터가 아직 없어요', w / 2, h / 2);
       return;
     }
 
-    const padL = 8, padR = 8, padT = 20, padB = 24;
+    const padL = 4, padR = 4, padT = 14, padB = 14;
     const cw = w - padL - padR;
     const ch = h - padT - padB;
     const maxV = Math.max(...values, 1);
@@ -2045,36 +2625,35 @@ button:focus-visible, input:focus-visible, select:focus-visible {
     ctx.strokeStyle = gridColor;
     ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.moveTo(padL, padT + ch);
-    ctx.lineTo(w - padR, padT + ch);
-    ctx.moveTo(padL, padT + ch * 0.5);
-    ctx.lineTo(w - padR, padT + ch * 0.5);
+    ctx.moveTo(padL, padT + ch + 0.5);
+    ctx.lineTo(w - padR, padT + ch + 0.5);
     ctx.stroke();
 
     const n = values.length;
     const slot = cw / n;
-    const bw = Math.max(4, Math.min(26, slot * (n > 20 ? 0.68 : 0.56)));
+    const bw = Math.max(3, Math.min(22, slot * (n > 20 ? 0.72 : 0.58)));
 
     for (let i = 0; i < n; i++) {
       const v = values[i];
-      const bh = v > 0 ? Math.max(4, (v / maxV) * ch) : 2;
+      const bh = v > 0 ? Math.max(3, (v / maxV) * ch) : 1.5;
       const x = padL + i * slot + (slot - bw) / 2;
       const y = padT + ch - bh;
       ctx.fillStyle = v > 0 ? barColor : gridColor;
-      roundRect(ctx, x, y, bw, bh, Math.min(6, bw / 2));
+      roundRect(ctx, x, y, bw, bh, Math.min(4, bw / 2));
       ctx.fill();
 
-      if (v > 0 && n <= 12) {
+      ctx.textBaseline = 'alphabetic';
+      if (v > 0 && n <= 7) {
         ctx.fillStyle = textQuiet;
-        ctx.font = '600 11px Pretendard, system-ui, sans-serif';
+        ctx.font = '600 9px Pretendard, system-ui, sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText(String(v), padL + i * slot + slot / 2, y - 6);
+        ctx.fillText(fmtBarValue(v), padL + i * slot + slot / 2, y - 3);
       }
       if (labels[i]) {
         ctx.fillStyle = textQuiet;
-        ctx.font = '500 11px Pretendard, system-ui, sans-serif';
+        ctx.font = '500 10px Pretendard, system-ui, sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText(labels[i], padL + i * slot + slot / 2, h - 6);
+        ctx.fillText(labels[i], padL + i * slot + slot / 2, h - 3);
       }
     }
   }
@@ -2094,6 +2673,10 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   document.querySelectorAll('[data-period]').forEach(b => b.addEventListener('click', () => {
     statPeriod = b.dataset.period;
     document.querySelectorAll('[data-period]').forEach(x => x.classList.toggle('active', x === b));
+    renderStats();
+  }));
+  document.querySelectorAll('#metricToggle button').forEach(b => b.addEventListener('click', () => {
+    statMetric = b.dataset.metric === 'weight' ? 'weight' : 'count';
     renderStats();
   }));
   document.getElementById('statPrev').addEventListener('click', () => stepStatAnchor(-1));
@@ -2173,6 +2756,11 @@ button:focus-visible, input:focus-visible, select:focus-visible {
     renderSharePreview();
   });
 
+  function shareItemWeightTxt(it) {
+    if (!(it.maxW > 0)) return '';
+    return it.ex.unit === '회' ? `총 중량 ${fmtKg(it.vol)}` : `최고 중량 ${fmtKg(it.maxW)}`;
+  }
+
   function renderSharePreview() {
     const canvas = document.getElementById('shareCanvas');
     const W = 1080;
@@ -2221,6 +2809,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
     const lineCol = 'rgba(255,255,255,0.22)';
 
     const restText = formatRest(st.totalRest);
+    const sessInfo = getSessionInfo(sharePeriod, st.range);
 
     if (shareLayout === 'bottom') {
       const yBase = H - (shareRatio === 'story' ? 190 : 110);
@@ -2235,6 +2824,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
       let cy = itemStartY;
       for (let i = items.length - 1; i >= 0; i--) {
         const it = items[i];
+        const wTxt = shareItemWeightTxt(it);
         ctx.fillStyle = it.ex.color;
         ctx.beginPath();
         ctx.arc(padX + 10, cy - 12, 10, 0, Math.PI * 2);
@@ -2248,7 +2838,12 @@ button:focus-visible, input:focus-visible, select:focus-visible {
         ctx.textAlign = 'right';
         ctx.font = '800 42px Pretendard, system-ui, sans-serif';
         ctx.fillText(`${it.total.toLocaleString('ko-KR')}${it.ex.unit}`, W - padX, cy);
-        cy -= 74;
+        if (wTxt) {
+          ctx.fillStyle = soft;
+          ctx.font = '600 28px Pretendard, system-ui, sans-serif';
+          ctx.fillText(wTxt, W - padX, cy + 32);
+        }
+        cy -= wTxt ? 96 : 72;
       }
       if (!items.length) {
         ctx.fillStyle = soft;
@@ -2281,20 +2876,34 @@ button:focus-visible, input:focus-visible, select:focus-visible {
       ctx.fillStyle = soft;
       ctx.font = '700 34px Pretendard, system-ui, sans-serif';
       ctx.fillText(`${periodTitle} · ${st.range.label} · ${st.totalSets}세트`, padX, cy);
+      if (sessInfo && sessInfo.text) {
+        cy -= 64;
+        ctx.fillStyle = soft;
+        ctx.font = '700 32px Pretendard, system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(`운동 시간  ${sessInfo.text}`, padX, cy);
+      }
     } else if (shareLayout === 'center') {
       const midY = H / 2;
       ctx.textAlign = 'center';
       ctx.fillStyle = soft;
       ctx.font = '700 34px Pretendard, system-ui, sans-serif';
       ctx.fillText(`${periodTitle} · ${st.range.label}`, W / 2, midY - 400);
+      const hasSess = !!(sessInfo && sessInfo.text);
+      if (hasSess) {
+        ctx.fillStyle = soft;
+        ctx.font = '600 30px Pretendard, system-ui, sans-serif';
+        ctx.fillText(`운동 시간  ${sessInfo.text}`, W / 2, midY - 344);
+      }
 
       // Exercise totals list
-      let cy = midY - 300;
+      let cy = midY - (hasSess ? 262 : 300);
       for (const it of items.slice(0, 6)) {
+        const wTxt = shareItemWeightTxt(it);
+        const line = `${it.ex.name}  ${it.total.toLocaleString('ko-KR')}${it.ex.unit}${wTxt ? ' · ' + wTxt : ''}`;
         ctx.fillStyle = white;
-        ctx.font = '700 44px Pretendard, system-ui, sans-serif';
-        ctx.fillText(`${it.ex.name}  ${it.total.toLocaleString('ko-KR')}${it.ex.unit}`, W / 2, cy);
-        cy += 68;
+        drawFitText(ctx, line, W / 2, cy, W - padX * 2, 44, 700, 'center');
+        cy += 66;
       }
       if (!items.length) {
         ctx.fillStyle = soft;
@@ -2335,11 +2944,19 @@ button:focus-visible, input:focus-visible, select:focus-visible {
       ctx.font = '700 30px Pretendard, system-ui, sans-serif';
       ctx.fillText(st.range.label, padX, startY);
 
-      let cy = startY + 100;
+      const hasSess = !!(sessInfo && sessInfo.text);
+      if (hasSess) {
+        ctx.fillStyle = soft;
+        ctx.font = '600 30px Pretendard, system-ui, sans-serif';
+        ctx.fillText(`운동 시간  ${sessInfo.text}`, padX, startY + 54);
+      }
+
+      let cy = startY + (hasSess ? 152 : 100);
       for (const it of items) {
+        const wTxt = shareItemWeightTxt(it);
+        const line = `${it.ex.name}  ${it.total.toLocaleString('ko-KR')}${it.ex.unit}${wTxt ? ' · ' + wTxt : ''}`;
         ctx.fillStyle = white;
-        ctx.font = '600 40px Pretendard, system-ui, sans-serif';
-        ctx.fillText(`${it.ex.name}  ${it.total.toLocaleString('ko-KR')}${it.ex.unit}`, padX, cy);
+        drawFitText(ctx, line, padX, cy, W - padX * 2, 40, 600, 'left');
         cy += 62;
       }
       if (!items.length) {
