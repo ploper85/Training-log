@@ -2525,6 +2525,10 @@ button:focus-visible, input:focus-visible, select:focus-visible {
     document.getElementById('statWorkoutDays').textContent = `${st.workoutDays}일`;
     document.getElementById('statTotalSets').textContent = `${st.totalSets}세트`;
     const rows = Object.values(st.byEx).sort((a, b) => b.total - a.total);
+    if (statMetric === 'weight') {
+      const wv = r => (r.maxW > 0 ? (r.ex.unit === '회' ? r.vol : r.maxW) : -1);
+      rows.sort((a, b) => (wv(b) - wv(a)) || (b.total - a.total));
+    }
     document.getElementById('statExCount').textContent = `${rows.length}종목`;
 
     renderHeroBreakdown('statExTotals', rows, true);
@@ -2823,6 +2827,8 @@ button:focus-visible, input:focus-visible, select:focus-visible {
       }
       const itemStartY = yBase - (shareTag ? 90 : 30);
       let cy = itemStartY;
+      const anyWeight = items.some(it => !!shareItemWeightTxt(it));
+      const rowH = anyWeight ? 98 : 72;
       for (let i = items.length - 1; i >= 0; i--) {
         const it = items[i];
         const wTxt = shareItemWeightTxt(it);
@@ -2841,10 +2847,10 @@ button:focus-visible, input:focus-visible, select:focus-visible {
         ctx.fillText(`${it.total.toLocaleString('ko-KR')}${it.ex.unit}`, W - padX, cy);
         if (wTxt) {
           ctx.fillStyle = soft;
-          ctx.font = '600 28px Pretendard, system-ui, sans-serif';
-          ctx.fillText(wTxt, W - padX, cy + 32);
+          ctx.font = '600 30px Pretendard, system-ui, sans-serif';
+          ctx.fillText(wTxt, W - padX, cy + 34);
         }
-        cy -= wTxt ? 96 : 72;
+        cy -= rowH;
       }
       if (!items.length) {
         ctx.fillStyle = soft;
