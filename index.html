@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0C1A35">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>맨몸운동 기록</title>
+<title>운동기록</title>
 <style>
 :root {
   --ground: #F6F7F9;
@@ -223,6 +223,45 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   color: rgb(255 255 255 / .72);
   margin-top: 2px;
 }
+.hero-figure.rest {
+  font-size: 36px;
+}
+.hero-breakdown {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.hero-bd-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgb(255 255 255 / .10);
+  border-radius: 12px;
+  padding: 9px 12px;
+}
+.hero-bd-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+.hero-bd-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: #FFFFFF;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.hero-bd-val {
+  flex-shrink: 0;
+  font-size: 16px;
+  font-weight: 800;
+  color: #FFFFFF;
+  letter-spacing: -0.02em;
+}
 
 /* Section headings */
 .sec-head {
@@ -355,6 +394,27 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   color: var(--quiet);
   margin-top: 2px;
 }
+.log-sub {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+}
+.log-rest {
+  display: inline-flex;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--quiet);
+  background: var(--fill);
+  border-radius: 999px;
+  padding: 3px 9px;
+}
+.log-note-inline {
+  font-size: 12px;
+  color: var(--quiet);
+}
 .log-del {
   min-width: 44px;
   min-height: 44px;
@@ -439,6 +499,116 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   width: 100%;
   height: 100%;
   display: block;
+}
+.ex-charts {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.ex-chart-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ex-chart-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.ex-chart-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 700;
+  min-width: 0;
+}
+.ex-chart-total {
+  flex-shrink: 0;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.ex-chart-total span {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--quiet);
+  margin-left: 2px;
+}
+.ex-chart-meta {
+  font-size: 12px;
+  color: var(--quiet);
+}
+.ex-chart-card .chart-wrap {
+  height: 150px;
+}
+.sec-head.plain {
+  padding: 0 4px;
+  margin-bottom: 0;
+} 
+
+/* Rest time picker in sheet */
+.rest-chips {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.rest-chip {
+  min-height: 42px;
+  border-radius: 12px;
+  background: var(--fill);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+}
+.rest-chip.active {
+  background: var(--key);
+  color: var(--on-key);
+}
+.rest-custom-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 8px;
+}
+.rest-custom {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--fill);
+  border-radius: var(--radius-part);
+  padding: 0 12px;
+  min-height: 46px;
+}
+.rest-custom input {
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  text-align: right;
+  font-size: 17px;
+  font-weight: 700;
+  background: none;
+}
+.rest-custom span {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--quiet);
+  flex-shrink: 0;
+}
+.rest-preview {
+  margin: 8px 0 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent);
+  line-height: 1.4;
+}
+.rest-hint {
+  font-size: 12px;
+  color: var(--quiet);
+  line-height: 1.45;
+  margin: 4px 0 0;
 }
 
 /* Stats breakdown rows */
@@ -824,7 +994,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   <!-- TAB 1: RECORD -->
   <section id="view-record" class="view active" aria-label="기록">
     <div class="topbar">
-      <h1 class="page-title">맨몸운동 기록</h1>
+      <h1 class="page-title">운동기록</h1>
       <div class="date-nav">
         <button id="recPrev" aria-label="이전 날짜"><svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-left"></use></svg></button>
         <button id="recTodayBtn" class="date-label" aria-label="오늘로 이동"></button>
@@ -835,8 +1005,8 @@ button:focus-visible, input:focus-visible, select:focus-visible {
     <div class="hero">
       <div class="hero-top">
         <div>
-          <div class="hero-label" id="recHeroLabel">오늘 총 반복</div>
-          <div class="hero-figure"><span id="recTotalReps">0</span><span class="hero-unit">회</span></div>
+          <div class="hero-label" id="recHeroLabel">오늘 총 휴식시간</div>
+          <div class="hero-figure rest"><span id="recTotalRest">0초</span></div>
         </div>
         <button class="hero-share-btn" id="heroToShareBtn">
           <svg class="glyph glyph-sm" aria-hidden="true"><use href="#glyph-share"></use></svg>
@@ -857,6 +1027,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
           <div class="hero-stat-lbl">연속 기록</div>
         </div>
       </div>
+      <div class="hero-breakdown" id="recExTotals" style="display:none"></div>
     </div>
 
     <div class="card">
@@ -903,8 +1074,8 @@ button:focus-visible, input:focus-visible, select:focus-visible {
     <div class="hero">
       <div class="hero-top">
         <div>
-          <div class="hero-label" id="statHeroLabel">이번 주 합계</div>
-          <div class="hero-figure"><span id="statHeroVal">0</span><span class="hero-unit" id="statHeroUnit">회</span></div>
+          <div class="hero-label" id="statHeroLabel">주간 총 휴식시간</div>
+          <div class="hero-figure rest"><span id="statTotalRest">0초</span></div>
         </div>
         <button class="hero-share-btn" id="statToShareBtn">
           <svg class="glyph glyph-sm" aria-hidden="true"><use href="#glyph-share"></use></svg>
@@ -921,29 +1092,18 @@ button:focus-visible, input:focus-visible, select:focus-visible {
           <div class="hero-stat-lbl">총 세트</div>
         </div>
         <div class="hero-stat">
-          <div class="hero-stat-val" id="statBestVal">-</div>
-          <div class="hero-stat-lbl" id="statBestLbl">최고 1세트</div>
+          <div class="hero-stat-val" id="statExCount">0종목</div>
+          <div class="hero-stat-lbl">운동 종목</div>
         </div>
       </div>
+      <div class="hero-breakdown" id="statExTotals" style="display:none"></div>
     </div>
 
-    <div class="card">
-      <div class="sec-head">
-        <h2 class="sec-title" id="chartTitle">추이</h2>
-        <span class="sec-sub" id="chartSub"></span>
-      </div>
-      <div class="chart-wrap">
-        <canvas id="statChart"></canvas>
-      </div>
+    <div class="sec-head plain">
+      <h2 class="sec-title">운동 항목별 그래프</h2>
+      <span class="sec-sub" id="chartSub"></span>
     </div>
-
-    <div class="card">
-      <div class="sec-head">
-        <h2 class="sec-title">종목별 상세</h2>
-        <span class="sec-sub" id="breakdownSub"></span>
-      </div>
-      <div id="statBreakdown" class="stat-rows"></div>
-    </div>
+    <div id="statCharts" class="ex-charts"></div>
   </section>
 
   <!-- TAB 3: SHARE -->
@@ -1098,6 +1258,30 @@ button:focus-visible, input:focus-visible, select:focus-visible {
     </div>
 
     <div>
+      <span class="field-label">세트 사이 휴식</span>
+      <div id="restChips" class="rest-chips">
+        <button class="rest-chip" data-sec="0">없음</button>
+        <button class="rest-chip" data-sec="30">30초</button>
+        <button class="rest-chip" data-sec="60">1분</button>
+        <button class="rest-chip" data-sec="90">1분 30초</button>
+        <button class="rest-chip" data-sec="120">2분</button>
+        <button class="rest-chip" data-sec="180">3분</button>
+      </div>
+      <div class="rest-custom-row">
+        <label class="rest-custom">
+          <input id="restMinInput" type="number" inputmode="numeric" min="0" max="60" value="0" aria-label="휴식 분">
+          <span>분</span>
+        </label>
+        <label class="rest-custom">
+          <input id="restSecInput" type="number" inputmode="numeric" min="0" max="59" value="0" aria-label="휴식 초">
+          <span>초</span>
+        </label>
+      </div>
+      <p class="rest-preview" id="restPreview">예상 총 휴식: 없음</p>
+      <p class="rest-hint">2세트 이상이면 휴식 × (세트 수 − 1), 1세트면 기록한 휴식이 그대로 더해져요.</p>
+    </div>
+
+    <div>
       <label class="field-label" for="logNoteInput">메모 (선택)</label>
       <input id="logNoteInput" class="field-input" type="text" maxlength="40" placeholder="예: 풀레인지, 중량 +10kg">
     </div>
@@ -1163,6 +1347,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   let statExFilter = 'all';
   let activeLogExId = null;
   let activeSets = 1;
+  let activeRestSec = 0;
   let pendingDelLogId = null;
   let newExUnit = '회';
   let newExColor = PALETTE[4];
@@ -1263,6 +1448,26 @@ button:focus-visible, input:focus-visible, select:focus-visible {
     return streak;
   }
 
+  // --- Rest time helpers ---
+  // A record's total rest: sets>=2 -> restSec * (sets-1); sets===1 -> restSec (rest after the single set)
+  function entryRestTotal(e) {
+    const per = Math.max(0, Math.round(Number(e && e.restSec) || 0));
+    if (!per) return 0;
+    const sets = Math.max(1, (e && e.sets) || 1);
+    return sets > 1 ? per * (sets - 1) : per;
+  }
+  function formatRest(sec) {
+    sec = Math.max(0, Math.round(Number(sec) || 0));
+    const h = Math.floor(sec / 3600);
+    const m = Math.floor((sec % 3600) / 60);
+    const s = sec % 60;
+    const parts = [];
+    if (h) parts.push(`${h}시간`);
+    if (m) parts.push(`${m}분`);
+    if (s) parts.push(`${s}초`);
+    return parts.length ? parts.join(' ') : '0초';
+  }
+
   // --- Toast ---
   let toastTimer = null;
   function showToast(msg) {
@@ -1289,27 +1494,45 @@ button:focus-visible, input:focus-visible, select:focus-visible {
     document.getElementById('recTodayBtn').textContent = formatDateKo(selectedDate);
     const entries = getDayEntries(selectedDate);
     const isToday = selectedDate === toDateStr(new Date());
-    document.getElementById('recHeroLabel').textContent = isToday ? '오늘 총 반복' : `${formatDateKo(selectedDate)} 총 반복`;
+    document.getElementById('recHeroLabel').textContent = isToday ? '오늘 총 휴식시간' : `${formatDateKo(selectedDate)} 총 휴식시간`;
 
-    let totalReps = 0;
+    let totalRest = 0;
     let totalSets = 0;
     const byEx = {};
     for (const e of entries) {
       const ex = getExById(e.exId);
       const sets = e.sets || 1;
       const tot = (e.value || 0) * sets;
+      const rest = entryRestTotal(e);
       totalSets += sets;
-      if (ex.unit === '회') totalReps += tot;
-      if (!byEx[e.exId]) byEx[e.exId] = { total: 0, sets: 0, best: 0 };
+      totalRest += rest;
+      if (!byEx[e.exId]) byEx[e.exId] = { total: 0, sets: 0, best: 0, rest: 0, ex };
       byEx[e.exId].total += tot;
       byEx[e.exId].sets += sets;
+      byEx[e.exId].rest += rest;
       if ((e.value || 0) > byEx[e.exId].best) byEx[e.exId].best = e.value || 0;
     }
 
-    document.getElementById('recTotalReps').textContent = totalReps.toLocaleString('ko-KR');
+    document.getElementById('recTotalRest').textContent = formatRest(totalRest);
     document.getElementById('recSetsCount').textContent = `${totalSets}세트`;
     document.getElementById('recExDone').textContent = `${Object.keys(byEx).length}종목`;
     document.getElementById('recStreak').textContent = `${calcStreak()}일`;
+
+    // Per-exercise totals (no cross-exercise sum)
+    const recBd = document.getElementById('recExTotals');
+    recBd.innerHTML = '';
+    const recRows = Object.values(byEx).sort((a, b) => b.total - a.total);
+    recBd.style.display = recRows.length ? 'flex' : 'none';
+    for (const r of recRows) {
+      const row = document.createElement('div');
+      row.className = 'hero-bd-row';
+      row.innerHTML = `
+        <span class="hero-bd-dot" style="background:${r.ex.color}"></span>
+        <span class="hero-bd-name">${escapeHtml(r.ex.name)}</span>
+        <span class="hero-bd-val">${r.total.toLocaleString('ko-KR')}${escapeHtml(r.ex.unit)}</span>
+      `;
+      recBd.appendChild(row);
+    }
 
     // Exercise list
     const listEl = document.getElementById('exList');
@@ -1348,6 +1571,13 @@ button:focus-visible, input:focus-visible, select:focus-visible {
       const t = item.ts ? new Date(item.ts) : null;
       const timeTxt = t ? `${pad2(t.getHours())}:${pad2(t.getMinutes())}` : '--:--';
       const sets = item.sets || 1;
+      const restTotal = entryRestTotal(item);
+      const restTxt = restTotal > 0
+        ? (sets > 1 ? `휴식 ${formatRest(restTotal)} · 세트당 ${formatRest(item.restSec)}` : `휴식 ${formatRest(restTotal)}`)
+        : '';
+      const subParts = [];
+      if (restTxt) subParts.push(`<span class="log-rest">${restTxt}</span>`);
+      if (item.note) subParts.push(`<span class="log-note-inline">${escapeHtml(item.note)}</span>`);
       const row = document.createElement('div');
       row.className = 'log-item';
       const isConfirm = pendingDelLogId === item.id;
@@ -1356,7 +1586,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
         <span class="ex-dot" style="background:${ex.color}"></span>
         <div class="log-body">
           <div class="log-main">${escapeHtml(ex.name)} · ${item.value}${ex.unit} × ${sets}세트</div>
-          ${item.note ? `<div class="log-note">${escapeHtml(item.note)}</div>` : ''}
+          ${subParts.length ? `<div class="log-sub">${subParts.join('')}</div>` : ''}
         </div>
         <button class="log-del ${isConfirm ? 'confirm' : ''}" aria-label="${isConfirm ? '삭제 확인' : '기록 삭제'}">
           ${isConfirm ? '삭제' : '<svg class="glyph glyph-sm" aria-hidden="true"><use href="#glyph-trash"></use></svg>'}
@@ -1438,6 +1668,8 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 
     activeSets = 1;
     document.querySelectorAll('#setCountSeg button').forEach(b => b.classList.toggle('active', Number(b.dataset.sets) === 1));
+    activeRestSec = Math.max(0, parseInt(sessionStorage.getItem('bw_rest_last') || '0', 10) || 0);
+    syncRestUI();
     document.getElementById('logNoteInput').value = '';
 
     // Delete custom exercise toggle
@@ -1467,7 +1699,44 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   document.querySelectorAll('#setCountSeg button').forEach(b => b.addEventListener('click', () => {
     activeSets = Number(b.dataset.sets);
     document.querySelectorAll('#setCountSeg button').forEach(x => x.classList.toggle('active', x === b));
+    updateRestPreview();
   }));
+
+  // --- Rest time UI ---
+  const restMinInput = document.getElementById('restMinInput');
+  const restSecInput = document.getElementById('restSecInput');
+  function syncRestUI() {
+    restMinInput.value = Math.floor(activeRestSec / 60);
+    restSecInput.value = activeRestSec % 60;
+    document.querySelectorAll('#restChips .rest-chip').forEach(b => b.classList.toggle('active', Number(b.dataset.sec) === activeRestSec));
+    updateRestPreview();
+  }
+  function updateRestPreview() {
+    const per = Math.max(0, activeRestSec);
+    const sets = Math.max(1, activeSets);
+    let txt;
+    if (!per) {
+      txt = '예상 총 휴식: 없음';
+    } else if (sets > 1) {
+      txt = `예상 총 휴식: ${formatRest(per)} × ${sets - 1}세트 사이 = ${formatRest(per * (sets - 1))}`;
+    } else {
+      txt = `예상 총 휴식: ${formatRest(per)} (1세트 직후 휴식)`;
+    }
+    document.getElementById('restPreview').textContent = txt;
+  }
+  document.querySelectorAll('#restChips .rest-chip').forEach(b => b.addEventListener('click', () => {
+    activeRestSec = Number(b.dataset.sec) || 0;
+    syncRestUI();
+  }));
+  function onRestInput() {
+    const m = Math.max(0, Math.min(60, parseInt(restMinInput.value, 10) || 0));
+    const s = Math.max(0, Math.min(59, parseInt(restSecInput.value, 10) || 0));
+    activeRestSec = m * 60 + s;
+    document.querySelectorAll('#restChips .rest-chip').forEach(b => b.classList.toggle('active', Number(b.dataset.sec) === activeRestSec));
+    updateRestPreview();
+  }
+  restMinInput.addEventListener('input', onRestInput);
+  restSecInput.addEventListener('input', onRestInput);
   document.getElementById('deleteExBtn').addEventListener('click', () => {
     document.getElementById('deleteExConfirm').style.display = 'block';
   });
@@ -1487,20 +1756,25 @@ button:focus-visible, input:focus-visible, select:focus-visible {
     if (!activeLogExId) return;
     const val = Math.max(1, parseInt(document.getElementById('logValueInput').value, 10) || 0);
     const note = document.getElementById('logNoteInput').value.trim();
+    const restSec = Math.max(0, activeRestSec);
     const entries = getDayEntries(selectedDate);
-    entries.push({
+    const entry = {
       id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
       exId: activeLogExId,
       value: val,
       sets: activeSets,
       note,
       ts: Date.now()
-    });
+    };
+    if (restSec > 0) entry.restSec = restSec;
+    entries.push(entry);
     saveDayEntries(selectedDate, entries);
+    try { sessionStorage.setItem('bw_rest_last', String(restSec)); } catch (_) {}
     const ex = getExById(activeLogExId);
+    const restTotal = entryRestTotal(entry);
     closeLogSheet();
     renderRecord();
-    showToast(`${ex.name} ${val}${ex.unit} × ${activeSets}세트 저장!`);
+    showToast(`${ex.name} ${val}${ex.unit} × ${activeSets}세트${restTotal ? ' · 휴식 ' + formatRest(restTotal) : ''} 저장!`);
   });
 
   // --- Add Custom Exercise Sheet ---
@@ -1597,12 +1871,8 @@ button:focus-visible, input:focus-visible, select:focus-visible {
     const range = getPeriodRange(period, anchor);
     const allDates = getAllLogDates().filter(ds => ds >= range.start && ds <= range.end);
     const byEx = {};
-    const byDate = {};
-    const byMonth = new Array(12).fill(0);
-    let totalReps = 0;
     let totalSets = 0;
-    let totalFilteredVal = 0;
-    let bestSingle = 0;
+    let totalRest = 0;
     const workoutDateSet = new Set();
 
     for (const ds of allDates) {
@@ -1610,43 +1880,49 @@ button:focus-visible, input:focus-visible, select:focus-visible {
       for (const e of entries) {
         if (filterId && filterId !== 'all' && e.exId !== filterId) continue;
         const ex = getExById(e.exId);
-        const sets = e.sets || 1;
+        const sets = Math.max(1, e.sets || 1);
         const val = (e.value || 0) * sets;
+        const rest = entryRestTotal(e);
         workoutDateSet.add(ds);
         totalSets += sets;
-        if (ex.unit === '회') totalReps += val;
-        if (filterId && filterId !== 'all') {
-          totalFilteredVal += val;
-          if ((e.value || 0) > bestSingle) bestSingle = e.value || 0;
-        } else {
-          if (ex.unit === '회' && (e.value || 0) > bestSingle) bestSingle = e.value || 0;
+        totalRest += rest;
+        if (!byEx[e.exId]) {
+          byEx[e.exId] = { total: 0, sets: 0, days: new Set(), best: 0, rest: 0, ex, byDate: {}, byMonth: new Array(12).fill(0), dayEntries: {} };
         }
-        if (!byEx[e.exId]) byEx[e.exId] = { total: 0, sets: 0, days: new Set(), best: 0, ex };
-        byEx[e.exId].total += val;
-        byEx[e.exId].sets += sets;
-        byEx[e.exId].days.add(ds);
-        if ((e.value || 0) > byEx[e.exId].best) byEx[e.exId].best = e.value || 0;
-
-        const addToChart = (filterId && filterId !== 'all') ? val : (ex.unit === '회' ? val : 0);
-        byDate[ds] = (byDate[ds] || 0) + addToChart;
-        const mo = parseInt(ds.slice(5, 7), 10) - 1;
-        byMonth[mo] += addToChart;
+        const b = byEx[e.exId];
+        b.total += val;
+        b.sets += sets;
+        b.days.add(ds);
+        b.rest += rest;
+        if ((e.value || 0) > b.best) b.best = e.value || 0;
+        b.byDate[ds] = (b.byDate[ds] || 0) + val;
+        b.byMonth[parseInt(ds.slice(5, 7), 10) - 1] += val;
+        if (!b.dayEntries[ds]) b.dayEntries[ds] = [];
+        b.dayEntries[ds].push(e);
       }
     }
-    return {
-      range,
-      byEx,
-      byDate,
-      byMonth,
-      totalReps,
-      totalFilteredVal,
-      totalSets,
-      workoutDays: workoutDateSet.size,
-      bestSingle
-    };
+    return { range, byEx, totalSets, totalRest, workoutDays: workoutDateSet.size };
   }
 
   // --- Stats tab rendering ---
+  function renderHeroBreakdown(elId, rows) {
+    const el = document.getElementById(elId);
+    el.innerHTML = '';
+    el.style.display = rows.length ? 'flex' : 'none';
+    for (const r of rows) {
+      const row = document.createElement('div');
+      row.className = 'hero-bd-row';
+      row.innerHTML = `
+        <span class="hero-bd-dot" style="background:${r.ex.color}"></span>
+        <span class="hero-bd-name">${escapeHtml(r.ex.name)}</span>
+        <span class="hero-bd-val">${r.total.toLocaleString('ko-KR')}${escapeHtml(r.ex.unit)}</span>
+      `;
+      el.appendChild(row);
+    }
+  }
+
+  const PERIOD_CHART_SUB = { day: '시간대별', week: '요일별', month: '일별', year: '월별' };
+
   function renderStats() {
     // Filter chips
     const chipsEl = document.getElementById('statExChips');
@@ -1667,99 +1943,87 @@ button:focus-visible, input:focus-visible, select:focus-visible {
     const st = collectStats(statPeriod, statAnchor, statExFilter);
     document.getElementById('statPeriodBtn').textContent = st.range.label;
     const activeEx = statExFilter === 'all' ? null : getExById(statExFilter);
-    document.getElementById('statHeroLabel').textContent = activeEx ? `${activeEx.name} · ${st.range.heroLabel}` : st.range.heroLabel;
-    document.getElementById('statHeroVal').textContent = (activeEx ? st.totalFilteredVal : st.totalReps).toLocaleString('ko-KR');
-    document.getElementById('statHeroUnit').textContent = activeEx ? activeEx.unit : '회';
+    document.getElementById('statHeroLabel').textContent = activeEx ? `${activeEx.name} · ${st.range.heroLabel} 총 휴식` : `${st.range.heroLabel} 총 휴식시간`;
+    document.getElementById('statTotalRest').textContent = formatRest(st.totalRest);
     document.getElementById('statWorkoutDays').textContent = `${st.workoutDays}일`;
     document.getElementById('statTotalSets').textContent = `${st.totalSets}세트`;
-    document.getElementById('statBestVal').textContent = st.bestSingle ? `${st.bestSingle}${activeEx ? activeEx.unit : '회'}` : '-';
-    document.getElementById('statBestLbl').textContent = activeEx ? '최고 1세트' : '단일 최고(회)';
-
-    drawStatChart(st, activeEx);
-
-    // Breakdown list
-    const bdEl = document.getElementById('statBreakdown');
-    bdEl.innerHTML = '';
     const rows = Object.values(st.byEx).sort((a, b) => b.total - a.total);
-    document.getElementById('breakdownSub').textContent = rows.length ? `${rows.length}종목` : '';
+    document.getElementById('statExCount').textContent = `${rows.length}종목`;
+
+    renderHeroBreakdown('statExTotals', rows);
+
+    // Per-exercise charts (one card + canvas per exercise)
+    const chartsEl = document.getElementById('statCharts');
+    chartsEl.innerHTML = '';
+    document.getElementById('chartSub').textContent = rows.length ? `${PERIOD_CHART_SUB[statPeriod]} 추이 · ${rows.length}종목` : '';
     if (!rows.length) {
-      bdEl.innerHTML = '<div class="empty-msg">이 기간에는 아직 기록이 없어요.</div>';
+      chartsEl.innerHTML = '<div class="card"><div class="empty-msg" style="padding:8px">이 기간에는 아직 기록이 없어요.</div></div>';
       return;
     }
-    const maxVal = Math.max(1, ...rows.map(r => r.ex.unit === '회' ? r.total : 0));
     for (const r of rows) {
-      const pct = r.ex.unit === '회' ? Math.round((r.total / maxVal) * 100) : 100;
-      const div = document.createElement('div');
-      div.className = 'stat-row';
-      div.innerHTML = `
-        <div class="stat-row-top">
-          <span class="stat-row-name">
-            <span class="ex-dot" style="background:${r.ex.color}"></span>
-            ${escapeHtml(r.ex.name)}
-          </span>
-          <span class="stat-row-val">${r.total.toLocaleString('ko-KR')}${r.ex.unit}</span>
+      const card = document.createElement('div');
+      card.className = 'card ex-chart-card';
+      const meta = [];
+      if (r.rest > 0) meta.push(`휴식 ${formatRest(r.rest)}`);
+      meta.push(`최고 1세트 ${r.best}${escapeHtml(r.ex.unit)}`);
+      meta.push(`${r.days.size}일 · ${r.sets}세트`);
+      card.innerHTML = `
+        <div class="ex-chart-head">
+          <div class="ex-chart-title"><span class="ex-dot" style="background:${r.ex.color}"></span><span>${escapeHtml(r.ex.name)}</span></div>
+          <div class="ex-chart-total">${r.total.toLocaleString('ko-KR')}<span>${escapeHtml(r.ex.unit)}</span></div>
         </div>
-        <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${r.ex.color}"></div></div>
-        <div class="stat-row-sub">${r.days.size}일 · ${r.sets}세트 · 최고 ${r.best}${r.ex.unit}</div>
+        <div class="ex-chart-meta">${meta.join(' · ')}</div>
+        <div class="chart-wrap"><canvas></canvas></div>
       `;
-      bdEl.appendChild(div);
+      chartsEl.appendChild(card);
+      drawExChart(card.querySelector('canvas'), r);
     }
   }
 
-  function drawStatChart(st, activeEx) {
-    const canvas = document.getElementById('statChart');
+  function drawExChart(canvas, r) {
     const wrap = canvas.parentElement;
     const w = wrap.clientWidth || 320;
-    const h = wrap.clientHeight || 220;
+    const h = wrap.clientHeight || 150;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = w * dpr;
-    canvas.height = h * dpr;
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
     const ctx = canvas.getContext('2d');
-    ctx.scale(dpr, dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
 
     const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
     const textQuiet = isDark ? '#9BA1AE' : '#656B75';
     const gridColor = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)';
-    const barDefault = activeEx ? activeEx.color : (isDark ? '#60A5FA' : '#2563EB');
+    const barColor = r.ex.color;
 
-    let labels = [];
-    let values = [];
-    let colors = [];
+    const labels = [];
+    const values = [];
     if (statPeriod === 'day') {
-      document.getElementById('chartTitle').textContent = '종목별 분포';
-      document.getElementById('chartSub').textContent = st.range.label;
-      const list = Object.values(st.byEx).sort((a, b) => b.total - a.total);
-      labels = list.map(r => r.ex.name);
-      values = list.map(r => r.total);
-      colors = list.map(r => r.ex.color);
+      const ds = toDateStr(statAnchor);
+      const list = (r.dayEntries[ds] || []).slice().sort((a, b) => (a.ts || 0) - (b.ts || 0));
+      for (const e of list) {
+        const t = e.ts ? new Date(e.ts) : null;
+        labels.push(t ? `${pad2(t.getHours())}:${pad2(t.getMinutes())}` : '');
+        values.push((e.value || 0) * Math.max(1, e.sets || 1));
+      }
     } else if (statPeriod === 'week') {
-      document.getElementById('chartTitle').textContent = '요일별 기록';
-      document.getElementById('chartSub').textContent = activeEx ? `${activeEx.name} (${activeEx.unit})` : '회 기준';
       const s = startOfWeek(statAnchor);
       for (let i = 0; i < 7; i++) {
         const d = addDays(s, i);
         labels.push(DOW[d.getDay()]);
-        values.push(st.byDate[toDateStr(d)] || 0);
-        colors.push(barDefault);
+        values.push(r.byDate[toDateStr(d)] || 0);
       }
     } else if (statPeriod === 'month') {
-      document.getElementById('chartTitle').textContent = '일별 기록';
-      document.getElementById('chartSub').textContent = `${statAnchor.getMonth() + 1}월 · ${activeEx ? activeEx.unit : '회 기준'}`;
       const days = new Date(statAnchor.getFullYear(), statAnchor.getMonth() + 1, 0).getDate();
       for (let i = 1; i <= days; i++) {
         const ds = `${statAnchor.getFullYear()}-${pad2(statAnchor.getMonth() + 1)}-${pad2(i)}`;
         labels.push(i === 1 || i % 5 === 0 || i === days ? String(i) : '');
-        values.push(st.byDate[ds] || 0);
-        colors.push(barDefault);
+        values.push(r.byDate[ds] || 0);
       }
     } else {
-      document.getElementById('chartTitle').textContent = '월별 기록';
-      document.getElementById('chartSub').textContent = `${statAnchor.getFullYear()}년 · ${activeEx ? activeEx.unit : '회 기준'}`;
       for (let i = 0; i < 12; i++) {
         labels.push(`${i + 1}`);
-        values.push(st.byMonth[i] || 0);
-        colors.push(barDefault);
+        values.push(r.byMonth[i] || 0);
       }
     }
 
@@ -1771,12 +2035,11 @@ button:focus-visible, input:focus-visible, select:focus-visible {
       return;
     }
 
-    const padL = 8, padR = 8, padT = 22, padB = 28;
+    const padL = 8, padR = 8, padT = 20, padB = 24;
     const cw = w - padL - padR;
     const ch = h - padT - padB;
     const maxV = Math.max(...values, 1);
 
-    // Subtle baseline & midpoint
     ctx.strokeStyle = gridColor;
     ctx.lineWidth = 1;
     ctx.beginPath();
@@ -1788,14 +2051,14 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 
     const n = values.length;
     const slot = cw / n;
-    const bw = Math.max(4, Math.min(28, slot * (n > 20 ? 0.68 : 0.56)));
+    const bw = Math.max(4, Math.min(26, slot * (n > 20 ? 0.68 : 0.56)));
 
     for (let i = 0; i < n; i++) {
       const v = values[i];
       const bh = v > 0 ? Math.max(4, (v / maxV) * ch) : 2;
       const x = padL + i * slot + (slot - bw) / 2;
       const y = padT + ch - bh;
-      ctx.fillStyle = v > 0 ? colors[i] : gridColor;
+      ctx.fillStyle = v > 0 ? barColor : gridColor;
       roundRect(ctx, x, y, bw, bh, Math.min(6, bw / 2));
       ctx.fill();
 
@@ -1809,7 +2072,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
         ctx.fillStyle = textQuiet;
         ctx.font = '500 11px Pretendard, system-ui, sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText(labels[i], padL + i * slot + slot / 2, h - 8);
+        ctx.fillText(labels[i], padL + i * slot + slot / 2, h - 6);
       }
     }
   }
@@ -1955,6 +2218,8 @@ button:focus-visible, input:focus-visible, select:focus-visible {
     const soft = 'rgba(255,255,255,0.78)';
     const lineCol = 'rgba(255,255,255,0.22)';
 
+    const restText = formatRest(st.totalRest);
+
     if (shareLayout === 'bottom') {
       const yBase = H - (shareRatio === 'story' ? 190 : 110);
       // Tag
@@ -1964,7 +2229,6 @@ button:focus-visible, input:focus-visible, select:focus-visible {
         ctx.textAlign = 'left';
         ctx.fillText(shareTag, padX, yBase);
       }
-      // Divider
       const itemStartY = yBase - (shareTag ? 90 : 30);
       let cy = itemStartY;
       for (let i = items.length - 1; i >= 0; i--) {
@@ -1992,7 +2256,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
         cy -= 74;
       }
 
-      // Big headline
+      // Divider + total rest
       cy -= 26;
       ctx.strokeStyle = lineCol;
       ctx.lineWidth = 2;
@@ -2001,43 +2265,61 @@ button:focus-visible, input:focus-visible, select:focus-visible {
       ctx.lineTo(W - padX, cy);
       ctx.stroke();
 
-      cy -= 52;
-      ctx.fillStyle = white;
-      ctx.font = '800 120px Pretendard, system-ui, sans-serif';
-      ctx.textAlign = 'left';
-      ctx.fillText(st.totalReps.toLocaleString('ko-KR'), padX, cy);
-      const numW = ctx.measureText(st.totalReps.toLocaleString('ko-KR')).width;
+      cy -= 50;
       ctx.fillStyle = soft;
-      ctx.font = '700 48px Pretendard, system-ui, sans-serif';
-      ctx.fillText('회', padX + numW + 14, cy - 8);
+      ctx.font = '700 30px Pretendard, system-ui, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText('총 휴식시간', padX, cy);
 
-      cy -= 120;
+      cy -= 108;
+      ctx.fillStyle = white;
+      drawFitText(ctx, restText, padX, cy, W - padX * 2, 104, 800, 'left');
+
+      cy -= 78;
       ctx.fillStyle = soft;
       ctx.font = '700 34px Pretendard, system-ui, sans-serif';
-      ctx.fillText(`${periodTitle} · ${st.range.label}`, padX, cy);
+      ctx.fillText(`${periodTitle} · ${st.range.label} · ${st.totalSets}세트`, padX, cy);
     } else if (shareLayout === 'center') {
       const midY = H / 2;
       ctx.textAlign = 'center';
       ctx.fillStyle = soft;
       ctx.font = '700 34px Pretendard, system-ui, sans-serif';
-      ctx.fillText(`${periodTitle} · ${st.range.label}`, W / 2, midY - 220);
+      ctx.fillText(`${periodTitle} · ${st.range.label}`, W / 2, midY - 400);
 
-      ctx.fillStyle = white;
-      ctx.font = '800 180px Pretendard, system-ui, sans-serif';
-      ctx.fillText(st.totalReps.toLocaleString('ko-KR'), W / 2, midY - 50);
-
-      ctx.fillStyle = soft;
-      ctx.font = '700 42px Pretendard, system-ui, sans-serif';
-      ctx.fillText(`TOTAL REPS · ${st.totalSets}세트 · ${st.workoutDays}일`, W / 2, midY + 26);
-
-      // Compact list
-      let cy = midY + 130;
-      for (const it of items.slice(0, 4)) {
+      // Exercise totals list
+      let cy = midY - 300;
+      for (const it of items.slice(0, 6)) {
         ctx.fillStyle = white;
-        ctx.font = '700 42px Pretendard, system-ui, sans-serif';
+        ctx.font = '700 44px Pretendard, system-ui, sans-serif';
         ctx.fillText(`${it.ex.name}  ${it.total.toLocaleString('ko-KR')}${it.ex.unit}`, W / 2, cy);
         cy += 68;
       }
+      if (!items.length) {
+        ctx.fillStyle = soft;
+        ctx.font = '700 40px Pretendard, system-ui, sans-serif';
+        ctx.fillText('기록된 운동이 아직 없어요', W / 2, cy);
+      }
+
+      // Divider + total rest
+      const lineY = midY + 140;
+      ctx.strokeStyle = lineCol;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(W / 2 - 180, lineY);
+      ctx.lineTo(W / 2 + 180, lineY);
+      ctx.stroke();
+
+      ctx.fillStyle = soft;
+      ctx.font = '700 34px Pretendard, system-ui, sans-serif';
+      ctx.fillText('총 휴식시간', W / 2, lineY + 70);
+
+      ctx.fillStyle = white;
+      drawFitText(ctx, restText, W / 2, lineY + 215, W - padX * 2, 140, 800, 'center');
+
+      ctx.fillStyle = soft;
+      ctx.font = '700 36px Pretendard, system-ui, sans-serif';
+      ctx.fillText(`${st.totalSets}세트 · 운동일 ${st.workoutDays}일`, W / 2, lineY + 295);
+
       if (shareTag) {
         ctx.fillStyle = soft;
         ctx.font = '600 32px Pretendard, system-ui, sans-serif';
@@ -2051,21 +2333,41 @@ button:focus-visible, input:focus-visible, select:focus-visible {
       ctx.font = '700 30px Pretendard, system-ui, sans-serif';
       ctx.fillText(st.range.label, padX, startY);
 
-      ctx.fillStyle = white;
-      ctx.font = '800 100px Pretendard, system-ui, sans-serif';
-      ctx.fillText(`${st.totalReps.toLocaleString('ko-KR')} 회`, padX, startY + 115);
-
-      ctx.fillStyle = soft;
-      ctx.font = '600 34px Pretendard, system-ui, sans-serif';
-      ctx.fillText(`${st.totalSets}세트 · 운동일 ${st.workoutDays}일`, padX, startY + 178);
-
-      let cy = startY + 270;
+      let cy = startY + 100;
       for (const it of items) {
         ctx.fillStyle = white;
-        ctx.font = '600 38px Pretendard, system-ui, sans-serif';
+        ctx.font = '600 40px Pretendard, system-ui, sans-serif';
         ctx.fillText(`${it.ex.name}  ${it.total.toLocaleString('ko-KR')}${it.ex.unit}`, padX, cy);
         cy += 62;
       }
+      if (!items.length) {
+        ctx.fillStyle = soft;
+        ctx.font = '600 38px Pretendard, system-ui, sans-serif';
+        ctx.fillText('기록된 운동이 아직 없어요', padX, cy);
+      }
+
+      cy += 30;
+      ctx.strokeStyle = lineCol;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(padX, cy);
+      ctx.lineTo(W - padX, cy);
+      ctx.stroke();
+
+      cy += 56;
+      ctx.fillStyle = soft;
+      ctx.font = '700 30px Pretendard, system-ui, sans-serif';
+      ctx.fillText('총 휴식시간', padX, cy);
+
+      cy += 104;
+      ctx.fillStyle = white;
+      drawFitText(ctx, restText, padX, cy, W - padX * 2, 100, 800, 'left');
+
+      cy += 74;
+      ctx.fillStyle = soft;
+      ctx.font = '600 34px Pretendard, system-ui, sans-serif';
+      ctx.fillText(`${st.totalSets}세트 · 운동일 ${st.workoutDays}일`, padX, cy);
+
       if (shareTag) {
         ctx.fillStyle = soft;
         ctx.font = '600 30px Pretendard, system-ui, sans-serif';
@@ -2082,6 +2384,18 @@ button:focus-visible, input:focus-visible, select:focus-visible {
       dl.href = lastShareBlobUrl;
       dl.download = `workout-${sharePeriod}-${toDateStr(statAnchor)}.png`;
     }, 'image/png');
+  }
+
+  function drawFitText(ctx, text, x, y, maxWidth, size, weight, align) {
+    let s = size;
+    ctx.textAlign = align || 'left';
+    do {
+      ctx.font = `${weight} ${s}px Pretendard, system-ui, sans-serif`;
+      if (ctx.measureText(text).width <= maxWidth) break;
+      s -= 4;
+    } while (s > 24);
+    ctx.fillText(text, x, y);
+    return s;
   }
 
   function drawCoverImage(ctx, img, W, H) {
@@ -2106,7 +2420,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
       try {
         const file = new File([blob], fname, { type: 'image/png' });
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
-          await navigator.share({ files: [file], title: '맨몸운동 기록' });
+          await navigator.share({ files: [file], title: '운동기록' });
           return;
         }
       } catch (_) {
@@ -2141,7 +2455,16 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 </script>
 <script>
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-  navigator.serviceWorker.register('./sw.js').catch(() => {});
+  const hadController = !!navigator.serviceWorker.controller;
+  let swRefreshed = false;
+  navigator.serviceWorker.register('./sw.js').then((reg) => {
+    reg.update().catch(() => {});
+  }).catch(() => {});
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadController || swRefreshed) return;
+    swRefreshed = true;
+    location.reload();
+  });
 }
 </script>
 </body>
