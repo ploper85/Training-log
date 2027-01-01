@@ -638,16 +638,16 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 .hero-breakdown.compact .hero-bd-w { font-size: 11px; }
 .hero-session {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
   background: rgb(255 255 255 / .12);
   border-radius: 10px;
   padding: 7px 10px;
   font-size: 12px;
 }
-.hero-session-lbl { color: rgb(255 255 255 / .72); font-weight: 600; flex-shrink: 0; }
-.hero-session-val { color: #FFFFFF; font-weight: 700; text-align: right; min-width: 0; }
+.hero-session-lbl { color: rgb(255 255 255 / .72); font-weight: 600; font-size: 11px; }
+.hero-session-val { color: #FFFFFF; font-weight: 700; font-size: 13px; line-height: 1.4; min-width: 0; overflow-wrap: anywhere; }
 @media (max-width: 639px) {
   #view-stats .hero { padding: 14px; gap: 8px; }
   #view-stats .hero-figure.rest { font-size: 32px; }
@@ -681,7 +681,75 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   .ex-chart-title { font-size: 13.5px; }
   .ex-chart-total { font-size: 16px; }
   .ex-chart-meta { font-size: 10.5px; }
+  .combined-card { padding: 12px 10px 10px; }
+  .combined-chart-wrap { height: 212px; }
 }
+/* Graph bar: title + metric / view toggles */
+.stats-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0 2px;
+}
+.stats-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+/* Combined all-exercises chart card */
+.combined-card {
+  padding: 14px 14px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.combined-chart-wrap {
+  width: 100%;
+  height: 236px;
+  position: relative;
+}
+.combined-chart-wrap canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.combined-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.legend-chip {
+  min-height: 38px;
+  padding: 0 11px;
+  border-radius: 999px;
+  background: var(--fill-strong);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--text);
+  transition: opacity 120ms ease-out, background-color 120ms ease-out;
+}
+.legend-chip .legend-dot { width: 10px; height: 10px; border-radius: 999px; flex-shrink: 0; }
+.legend-chip .legend-name { font-weight: 700; white-space: nowrap; }
+.legend-chip .legend-val { font-weight: 600; color: var(--quiet); white-space: nowrap; }
+.legend-chip.off {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--fill-strong);
+  opacity: .55;
+}
+.legend-chip.off .legend-dot { opacity: .35; }
+.legend-chip.off .legend-name { text-decoration: line-through; }
+.combined-tip {
+  font-size: 12px;
+  color: var(--quiet);
+  line-height: 1.4;
+  min-height: 17px;
+}
+.combined-tip.on { color: var(--text); font-weight: 600; }
 
 /* Session time bar (record tab) */
 .session-card { padding: 12px 12px; display: flex; flex-direction: column; gap: 8px; }
@@ -728,6 +796,46 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   white-space: nowrap;
 }
 .now-btn:active { background: var(--fill-strong); }
+.session-list { display: flex; flex-direction: column; gap: 6px; }
+.session-item {
+  background: var(--fill);
+  border-radius: 14px;
+  padding: 0 6px 6px 10px;
+  display: flex;
+  flex-direction: column;
+}
+.session-item-top { display: flex; align-items: center; gap: 8px; min-height: 34px; }
+.session-idx { font-size: 12px; font-weight: 800; color: var(--quiet); }
+.session-dur { flex: 1; text-align: right; font-size: 12px; font-weight: 700; color: var(--quiet); white-space: nowrap; }
+.session-dur.on { color: var(--accent); }
+.session-del {
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  margin: -5px -4px -5px 0;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  color: var(--quiet);
+  flex-shrink: 0;
+}
+.session-del.hidden { visibility: hidden; pointer-events: none; }
+.session-item .session-field { background: var(--card); }
+.session-item .now-btn { background: var(--fill); }
+.session-item .now-btn:active { background: var(--fill-strong); }
+.session-add-btn {
+  width: 100%;
+  min-height: 44px;
+  border-radius: var(--radius-part);
+  background: var(--fill);
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--quiet);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
 
 /* Weight (kg) picker in sheet */
 .weight-row { display: flex; align-items: center; gap: 8px; }
@@ -1246,22 +1354,8 @@ button:focus-visible, input:focus-visible, select:focus-visible {
         <h2 class="session-title" id="sessionTitle">오늘의 운동 시간</h2>
         <span class="session-total" id="sessionTotal">기록 전</span>
       </div>
-      <div class="session-row">
-        <div class="session-field">
-          <label class="session-field-main" for="sessionStart">
-            <span class="session-lbl">시작 시간</span>
-            <input id="sessionStart" class="time-input" type="time" aria-label="운동 시작 시간">
-          </label>
-          <button type="button" id="sessionStartNow" class="now-btn">지금</button>
-        </div>
-        <div class="session-field">
-          <label class="session-field-main" for="sessionEnd">
-            <span class="session-lbl">종료 시간</span>
-            <input id="sessionEnd" class="time-input" type="time" aria-label="운동 종료 시간">
-          </label>
-          <button type="button" id="sessionEndNow" class="now-btn">지금</button>
-        </div>
-      </div>
+      <div id="sessionList" class="session-list"></div>
+      <button type="button" id="addSessionBtn" class="session-add-btn">+ 운동 시간 추가</button>
     </div>
 
     <div class="card">
@@ -1334,13 +1428,20 @@ button:focus-visible, input:focus-visible, select:focus-visible {
       <div class="hero-breakdown compact" id="statExTotals" style="display:none"></div>
     </div>
 
-    <div class="sec-head plain">
-      <h2 class="sec-title">운동 항목별 그래프</h2>
-      <div class="metric-toggle" id="metricToggle" role="group" aria-label="그래프 기준">
-        <button type="button" data-metric="count" class="active">횟수/시간</button>
-        <button type="button" data-metric="weight">총 중량</button>
+    <div class="stats-bar">
+      <h2 class="sec-title">운동 그래프</h2>
+      <div class="stats-controls">
+        <div class="metric-toggle" id="metricToggle" role="group" aria-label="그래프 기준">
+          <button type="button" data-metric="count" class="active">횟수/시간</button>
+          <button type="button" data-metric="weight">총 중량</button>
+        </div>
+        <div class="metric-toggle" id="graphToggle" role="group" aria-label="그래프 보기 방식">
+          <button type="button" data-graph="combined" class="active">한 그래프</button>
+          <button type="button" data-graph="individual">항목별</button>
+        </div>
       </div>
     </div>
+    <div id="statCombined" class="card combined-card" style="display:none"></div>
     <div id="statCharts" class="ex-charts"></div>
   </section>
 
@@ -1602,6 +1703,12 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   let statAnchor = new Date();
   let statExFilter = 'all';
   let statMetric = 'count'; // count (횟수/시간) | weight (총 중량)
+  let statGraphMode = 'combined'; // combined (한 그래프) | individual (항목별)
+  let combinedHidden = new Set(); // exercise ids turned OFF in the combined chart
+  let combinedSelected = null; // selected bucket index in the combined chart
+  let combinedKey = ''; // period|date|metric the selection belongs to
+  let combinedGeom = null; // { padL, cw, n } of the last combined chart draw
+  let lastCombined = null; // last combined chart model
   let expandedChartId = null;
   let activeLogExId = null;
   let activeSets = 1;
@@ -1727,8 +1834,10 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   }
 
   // --- Session (workout start/end) helpers ---
-  // Stored separately in 'session_YYYY-MM-DD' as { start: "HH:MM", end: "HH:MM" }
-  // so the existing log_YYYY-MM-DD entries are never touched.
+  // Stored separately in 'session_YYYY-MM-DD' so the existing log_YYYY-MM-DD entries are never touched.
+  // v4: JSON array [{ id, start: "HH:MM", end: "HH:MM" }, ...] (a day can have several workouts).
+  // Legacy v3 single object { start, end } is read as [{ id: 'legacy', start, end }] and
+  // saved back as an array once anything is changed.
   function padTimeOnHour(t) {
     const m = /^(\d{1,2}):(\d{2})$/.exec(String(t || '').trim());
     if (!m) return '';
@@ -1736,31 +1845,48 @@ button:focus-visible, input:focus-visible, select:focus-visible {
     if (h > 23 || mi > 59) return '';
     return `${pad2(h)}:${m[2]}`;
   }
-  function getSession(dateStr) {
+  function newSessionId() {
+    return 's_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  }
+  function getSessions(dateStr) {
     try {
       const raw = localStorage.getItem('session_' + dateStr);
-      if (!raw) return null;
-      const s = JSON.parse(raw);
-      if (!s || typeof s !== 'object') return null;
-      const start = padTimeOnHour(s.start);
-      const end = padTimeOnHour(s.end);
-      if (!start && !end) return null;
-      return { start, end };
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object') return [];
+      const isLegacy = !Array.isArray(parsed);
+      const arr = isLegacy ? [{ id: 'legacy', start: parsed.start, end: parsed.end }] : parsed;
+      const out = [];
+      for (let i = 0; i < arr.length; i++) {
+        const s = arr[i];
+        if (!s || typeof s !== 'object') continue;
+        const start = padTimeOnHour(s.start);
+        const end = padTimeOnHour(s.end);
+        if (!start && !end) continue;
+        const id = s.id ? String(s.id) : (isLegacy ? 'legacy' : 'sess' + i);
+        out.push({ id, start, end });
+      }
+      return out;
     } catch (_) {
-      return null;
+      return [];
     }
   }
-  function saveSession(dateStr, start, end) {
-    const s = padTimeOnHour(start);
-    const e = padTimeOnHour(end);
-    if (!s && !e) {
+  function saveSessions(dateStr, list) {
+    const clean = [];
+    for (const s of (list || [])) {
+      const start = padTimeOnHour(s && s.start);
+      const end = padTimeOnHour(s && s.end);
+      if (!start && !end) continue;
+      const obj = { id: (s && s.id) ? String(s.id) : newSessionId() };
+      if (start) obj.start = start;
+      if (end) obj.end = end;
+      clean.push(obj);
+    }
+    if (!clean.length) {
       localStorage.removeItem('session_' + dateStr);
       return;
     }
-    const obj = {};
-    if (s) obj.start = s;
-    if (e) obj.end = e;
-    localStorage.setItem('session_' + dateStr, JSON.stringify(obj));
+    localStorage.setItem('session_' + dateStr, JSON.stringify(clean));
   }
   function timeStrToMin(t) {
     const s = padTimeOnHour(t);
@@ -1792,50 +1918,80 @@ button:focus-visible, input:focus-visible, select:focus-visible {
     }
     return dates.sort();
   }
-  // Session summary for a period range:
-  // day -> "18:30 – 19:45 (1시간 15분)" / week~year -> accumulated duration of recorded days
+  function sessionRangeShort(s) {
+    if (s.start && s.end) return `${s.start}–${s.end}`;
+    if (s.start) return `${s.start}~`;
+    return `~${s.end}`;
+  }
+  // Session summary for a period range. All days may hold several sessions.
+  // day -> all session ranges + the day's total ("07:00–07:45, 18:30–19:10 · 총 1시간 25분")
+  // week~year -> accumulated duration + number of completed sessions ("총 1시간 25분 · 2회 · 2일")
   function getSessionInfo(period, range) {
     const dates = getAllSessionDates().filter(ds => ds >= range.start && ds <= range.end);
     if (!dates.length) return null;
-    const list = [];
+    const dayList = [];
     for (const ds of dates) {
-      const s = getSession(ds);
-      if (s) list.push({ date: ds, start: s.start, end: s.end, mins: sessionMinutes(s) });
+      const list = getSessions(ds);
+      if (list.length) dayList.push({ date: ds, sessions: list });
     }
-    if (!list.length) return null;
+    if (!dayList.length) return null;
+    let totalMin = 0;
+    let count = 0;
+    const completedDays = new Set();
+    for (const d of dayList) {
+      for (const s of d.sessions) {
+        if (s.start && s.end) {
+          totalMin += sessionMinutes(s);
+          count++;
+          completedDays.add(d.date);
+        }
+      }
+    }
     if (period === 'day') {
-      const s = list[0];
-      if (s.start && s.end) {
+      const d = dayList[0];
+      const rangesText = d.sessions.map(sessionRangeShort).join(', ');
+      if (count > 0) {
         return {
-          totalMin: s.mins, days: 1,
-          rangeText: `${s.start} – ${s.end}`,
-          durationText: formatDuration(s.mins),
-          text: `${s.start} – ${s.end} (${formatDuration(s.mins)})`
+          totalMin, count, days: 1, rangesText,
+          durationText: formatDuration(totalMin),
+          text: `${rangesText} · 총 ${formatDuration(totalMin)}`
         };
       }
-      const t = s.start ? `${s.start} 시작` : `${s.end} 종료`;
-      return { totalMin: 0, days: 0, rangeText: '', durationText: '', text: t };
+      const anyOpen = d.sessions.some(s => s.start && !s.end);
+      return { totalMin: 0, count: 0, days: 0, rangesText, durationText: '', text: anyOpen ? `${rangesText} 진행 중` : rangesText };
     }
-    let totalMin = 0;
-    const full = list.filter(s => s.start && s.end);
-    for (const s of full) totalMin += s.mins;
-    if (full.length === 1) {
-      const s = full[0];
+    if (count > 0) {
+      const dayTxt = completedDays.size > 1 ? ` · ${completedDays.size}일` : '';
       return {
-        totalMin, days: 1,
-        rangeText: `${s.start} – ${s.end}`,
+        totalMin, count, days: completedDays.size,
         durationText: formatDuration(totalMin),
-        text: `${s.start} – ${s.end} (${formatDuration(totalMin)})`
+        text: `총 ${formatDuration(totalMin)} · ${count}회${dayTxt}`
       };
     }
-    if (totalMin > 0) {
-      return {
-        totalMin, days: full.length, rangeText: '',
-        durationText: formatDuration(totalMin),
-        text: `총 운동시간 ${formatDuration(totalMin)} · ${full.length}일`
-      };
-    }
+    const anyOpen = dayList.some(d => d.sessions.some(s => s.start && !s.end));
+    if (anyOpen) return { totalMin: 0, count: 0, days: 0, text: '진행 중' };
     return null;
+  }
+  // Share card session lines: main line + optional small secondary line of time ranges.
+  function getShareSessionLines(period, range) {
+    const si = getSessionInfo(period, range);
+    if (!si) return null;
+    if (period !== 'day') return { main: si.text, sub: '' };
+    const sessions = [];
+    const dates = getAllSessionDates().filter(ds => ds >= range.start && ds <= range.end);
+    for (const ds of dates) sessions.push(...getSessions(ds));
+    const full = sessions.filter(s => s.start && s.end);
+    if (sessions.length === 1 && full.length === 1) {
+      const s = full[0];
+      return { main: `${s.start} – ${s.end} (${formatDuration(sessionMinutes(s))})`, sub: '' };
+    }
+    if (full.length >= 1) {
+      return {
+        main: `${full.length}회 · 총 ${formatDuration(si.totalMin)}`,
+        sub: sessions.map(sessionRangeShort).join(', ')
+      };
+    }
+    return { main: si.rangesText, sub: '' };
   }
 
   // --- Weight (kg) helpers ---
@@ -2044,27 +2200,147 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   });
 
   // --- Session time bar (record tab) ---
-  const sessionStartInput = document.getElementById('sessionStart');
-  const sessionEndInput = document.getElementById('sessionEnd');
+  // A day can hold several workout sessions (#1, #2, ...). Empty rows are never saved;
+  // a row is stored as soon as a time is typed or "지금" is tapped.
+  const sessionListEl = document.getElementById('sessionList');
   function renderSessionBar(dateStr, isToday) {
     const d = parseDateStr(dateStr);
     document.getElementById('sessionTitle').textContent = isToday ? '오늘의 운동 시간' : `${d.getMonth() + 1}/${d.getDate()} 운동 시간`;
-    const s = getSession(dateStr);
-    sessionStartInput.value = s ? s.start : '';
-    sessionEndInput.value = s ? s.end : '';
-    updateSessionTotal();
+    const list = getSessions(dateStr);
+    sessionListEl.innerHTML = '';
+    if (!list.length) addSessionRow({ id: '', start: '', end: '' });
+    else for (const s of list) addSessionRow(s);
+    refreshSessionRows();
   }
-  function updateSessionTotal() {
+  function addSessionRow(s) {
+    const el = document.createElement('div');
+    el.className = 'session-item';
+    el.dataset.id = s.id || '';
+    el.innerHTML = `
+      <div class="session-item-top">
+        <span class="session-idx"></span>
+        <span class="session-dur"></span>
+        <button type="button" class="session-del" aria-label="운동 시간 삭제"><svg class="glyph glyph-sm" aria-hidden="true"><use href="#glyph-x"></use></svg></button>
+      </div>
+      <div class="session-row">
+        <div class="session-field">
+          <label class="session-field-main">
+            <span class="session-lbl">시작 시간</span>
+            <input class="time-input sess-start" type="time" aria-label="운동 시작 시간">
+          </label>
+          <button type="button" class="now-btn sess-start-now">지금</button>
+        </div>
+        <div class="session-field">
+          <label class="session-field-main">
+            <span class="session-lbl">종료 시간</span>
+            <input class="time-input sess-end" type="time" aria-label="운동 종료 시간">
+          </label>
+          <button type="button" class="now-btn sess-end-now">지금</button>
+        </div>
+      </div>
+    `;
+    const startInp = el.querySelector('.sess-start');
+    const endInp = el.querySelector('.sess-end');
+    startInp.value = s.start || '';
+    endInp.value = s.end || '';
+    startInp.addEventListener('change', persistSessionRows);
+    endInp.addEventListener('change', persistSessionRows);
+    el.querySelector('.sess-start-now').addEventListener('click', () => {
+      startInp.value = nowHHMM();
+      persistSessionRows();
+      showToast(`시작 시간 ${startInp.value} 저장`);
+    });
+    el.querySelector('.sess-end-now').addEventListener('click', () => {
+      endInp.value = nowHHMM();
+      persistSessionRows();
+      showToast(`종료 시간 ${endInp.value} 저장`);
+    });
+    el.querySelector('.session-del').addEventListener('click', () => {
+      el.remove();
+      if (!sessionListEl.querySelector('.session-item')) addSessionRow({ id: '', start: '', end: '' });
+      persistSessionRows();
+      showToast('운동 시간을 삭제했어요');
+    });
+    sessionListEl.appendChild(el);
+    return el;
+  }
+  document.getElementById('addSessionBtn').addEventListener('click', () => {
+    const el = addSessionRow({ id: '', start: '', end: '' });
+    refreshSessionRows();
+    if (el.scrollIntoView) el.scrollIntoView({ block: 'nearest' });
+    showToast('운동 시간 칸을 추가했어요');
+  });
+  function readSessionRows() {
+    return [...sessionListEl.querySelectorAll('.session-item')].map(el => ({
+      el,
+      id: el.dataset.id || '',
+      start: padTimeOnHour(el.querySelector('.sess-start').value),
+      end: padTimeOnHour(el.querySelector('.sess-end').value)
+    }));
+  }
+  function persistSessionRows() {
+    const rows = readSessionRows();
+    const out = [];
+    for (const r of rows) {
+      if (!r.start && !r.end) {
+        r.el.dataset.id = '';
+        continue;
+      }
+      if (!r.id) {
+        r.id = newSessionId();
+        r.el.dataset.id = r.id;
+      }
+      out.push({ id: r.id, start: r.start, end: r.end });
+    }
+    saveSessions(selectedDate, out);
+    refreshSessionRows();
+  }
+  function refreshSessionRows() {
+    const rows = readSessionRows();
+    rows.forEach((r, i) => {
+      r.el.querySelector('.session-idx').textContent = `#${i + 1}`;
+      const durEl = r.el.querySelector('.session-dur');
+      const delEl = r.el.querySelector('.session-del');
+      const hasVal = !!(r.start || r.end);
+      delEl.classList.toggle('hidden', !hasVal && rows.length === 1);
+      delEl.setAttribute('aria-label', `${i + 1}회 운동 시간 삭제`);
+      if (r.start && r.end) {
+        durEl.textContent = formatDuration(sessionMinutes({ start: r.start, end: r.end }));
+        durEl.classList.add('on');
+      } else if (r.start) {
+        durEl.textContent = '진행 중';
+        durEl.classList.remove('on');
+      } else if (r.end) {
+        durEl.textContent = '시작 전';
+        durEl.classList.remove('on');
+      } else {
+        durEl.textContent = '';
+        durEl.classList.remove('on');
+      }
+    });
+    updateSessionTotal(rows);
+  }
+  function updateSessionTotal(rows) {
+    rows = rows || readSessionRows();
     const el = document.getElementById('sessionTotal');
-    const start = sessionStartInput.value || '';
-    const end = sessionEndInput.value || '';
-    if (start && end) {
-      el.textContent = `총 ${formatDuration(sessionMinutes({ start, end }))}`;
+    let totalMin = 0;
+    let done = 0;
+    let open = false;
+    for (const r of rows) {
+      if (r.start && r.end) {
+        totalMin += sessionMinutes({ start: r.start, end: r.end });
+        done++;
+      } else if (r.start) {
+        open = true;
+      }
+    }
+    if (done > 0) {
+      el.textContent = `총 ${formatDuration(totalMin)} · ${done}회`;
       el.classList.add('on');
-    } else if (start) {
+    } else if (open) {
       el.textContent = '진행 중';
       el.classList.remove('on');
-    } else if (end) {
+    } else if (rows.some(r => r.end)) {
       el.textContent = '시작 시간을 입력하세요';
       el.classList.remove('on');
     } else {
@@ -2072,26 +2348,10 @@ button:focus-visible, input:focus-visible, select:focus-visible {
       el.classList.remove('on');
     }
   }
-  function onSessionChange() {
-    saveSession(selectedDate, sessionStartInput.value || '', sessionEndInput.value || '');
-    updateSessionTotal();
-  }
-  sessionStartInput.addEventListener('change', onSessionChange);
-  sessionEndInput.addEventListener('change', onSessionChange);
   function nowHHMM() {
     const t = new Date();
     return `${pad2(t.getHours())}:${pad2(t.getMinutes())}`;
   }
-  document.getElementById('sessionStartNow').addEventListener('click', () => {
-    sessionStartInput.value = nowHHMM();
-    onSessionChange();
-    showToast(`시작 시간 ${sessionStartInput.value} 저장`);
-  });
-  document.getElementById('sessionEndNow').addEventListener('click', () => {
-    sessionEndInput.value = nowHHMM();
-    onSessionChange();
-    showToast(`종료 시간 ${sessionEndInput.value} 저장`);
-  });
 
   // Hero share shortcuts
   document.getElementById('heroToShareBtn').addEventListener('click', () => {
@@ -2531,8 +2791,9 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   }
 
   function renderStats() {
-    // Filter chips
+    // Filter chips (individual view only; the combined view uses its legend chips instead)
     const chipsEl = document.getElementById('statExChips');
+    chipsEl.style.display = statGraphMode === 'individual' ? '' : 'none';
     chipsEl.innerHTML = '';
     const allChip = document.createElement('button');
     allChip.className = 'chip' + (statExFilter === 'all' ? ' active' : '');
@@ -2548,7 +2809,9 @@ button:focus-visible, input:focus-visible, select:focus-visible {
     }
 
     document.querySelectorAll('#metricToggle button').forEach(b => b.classList.toggle('active', b.dataset.metric === statMetric));
+    document.querySelectorAll('#graphToggle button').forEach(b => b.classList.toggle('active', b.dataset.graph === statGraphMode));
 
+    if (statGraphMode === 'combined' && statExFilter !== 'all') statExFilter = 'all';
     const st = collectStats(statPeriod, statAnchor, statExFilter);
     document.getElementById('statPeriodBtn').textContent = st.range.label;
     const activeEx = statExFilter === 'all' ? null : getExById(statExFilter);
@@ -2567,7 +2830,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 
     renderHeroBreakdown('statExTotals', rows, true);
 
-    // Session time (start~end for day, accumulated duration for week/month/year)
+    // Session time (all sessions of the day / accumulated time + session count for week~year)
     const sessEl = document.getElementById('statSession');
     const si = getSessionInfo(statPeriod, st.range);
     if (si && si.text) {
@@ -2578,14 +2841,36 @@ button:focus-visible, input:focus-visible, select:focus-visible {
       sessEl.innerHTML = '';
     }
 
-    // Per-exercise compact chart cards (one card + canvas per exercise)
     const chartsEl = document.getElementById('statCharts');
-    chartsEl.innerHTML = '';
-    chartsEl.setAttribute('aria-label', `${PERIOD_CHART_SUB[statPeriod]} 추이 · ${rows.length}종목`);
+    const combinedEl = document.getElementById('statCombined');
     if (!rows.length) {
+      combinedEl.style.display = 'none';
+      combinedEl.innerHTML = '';
+      lastCombined = null;
+      chartsEl.style.display = '';
+      chartsEl.removeAttribute('aria-label');
       chartsEl.innerHTML = '<div class="card"><div class="empty-msg" style="padding:12px">이 기간에는 아직 기록이 없어요.</div></div>';
       return;
     }
+
+    // Combined view: every selected exercise on one canvas, legend chips toggle them
+    if (statGraphMode === 'combined') {
+      chartsEl.style.display = 'none';
+      chartsEl.innerHTML = '';
+      chartsEl.removeAttribute('aria-label');
+      combinedEl.style.display = '';
+      renderCombinedChart(st);
+      return;
+    }
+
+    combinedEl.style.display = 'none';
+    combinedEl.innerHTML = '';
+    lastCombined = null;
+
+    // Per-exercise compact chart cards (one card + canvas per exercise)
+    chartsEl.style.display = '';
+    chartsEl.innerHTML = '';
+    chartsEl.setAttribute('aria-label', `${PERIOD_CHART_SUB[statPeriod]} 추이 · ${rows.length}종목`);
     for (const r of rows) {
       const expanded = expandedChartId === r.ex.id;
       const card = document.createElement('div');
@@ -2615,6 +2900,301 @@ button:focus-visible, input:focus-visible, select:focus-visible {
       chartsEl.appendChild(card);
       drawExChart(card.querySelector('canvas'), r);
     }
+  }
+
+  // --- Combined "한 그래프" chart: several exercises on one canvas ---
+  function sortRowsByCatalog(rows) {
+    const idx = {};
+    exercises.forEach((e, i) => { idx[e.id] = i; });
+    return rows.slice().sort((a, b) => {
+      const ia = idx[a.ex.id] == null ? 9999 : idx[a.ex.id];
+      const ib = idx[b.ex.id] == null ? 9999 : idx[b.ex.id];
+      return (ia - ib) || String(a.ex.name).localeCompare(String(b.ex.name), 'ko');
+    });
+  }
+
+  // Shared bucket axis + one value series per exercise for the current period/metric.
+  // day -> hours of that day, week -> Mon..Sun, month -> days, year -> Jan..Dec.
+  function buildCombinedModel(st) {
+    const metric = statMetric;
+    const rowsInOrder = sortRowsByCatalog(Object.values(st.byEx));
+    const labels = [], fullLabels = [], bucketKeys = [];
+    const mode = statPeriod;
+    const curDs = toDateStr(statAnchor);
+    let dayMinH = 0;
+    if (mode === 'day') {
+      let minH = 24, maxH = -1;
+      for (const r of rowsInOrder) {
+        for (const e of (r.dayEntries[curDs] || [])) {
+          const h = e.ts ? new Date(e.ts).getHours() : 0;
+          if (h < minH) minH = h;
+          if (h > maxH) maxH = h;
+        }
+      }
+      if (maxH < 0) { minH = 0; maxH = 2; }
+      while (maxH - minH < 2) {
+        if (minH > 0) minH--;
+        else if (maxH < 23) maxH++;
+        else break;
+      }
+      dayMinH = minH;
+      for (let h = minH; h <= maxH; h++) {
+        bucketKeys.push(h);
+        labels.push(`${h}시`);
+        fullLabels.push(`${pad2(h)}:00 ~ ${pad2((h + 1) % 24)}:00`);
+      }
+    } else if (mode === 'week') {
+      const s = startOfWeek(statAnchor);
+      for (let i = 0; i < 7; i++) {
+        const d = addDays(s, i);
+        const ds = toDateStr(d);
+        bucketKeys.push(ds);
+        labels.push(DOW[d.getDay()]);
+        fullLabels.push(`${d.getMonth() + 1}/${d.getDate()} (${DOW[d.getDay()]})`);
+      }
+    } else if (mode === 'month') {
+      const days = new Date(statAnchor.getFullYear(), statAnchor.getMonth() + 1, 0).getDate();
+      for (let i = 1; i <= days; i++) {
+        const ds = `${statAnchor.getFullYear()}-${pad2(statAnchor.getMonth() + 1)}-${pad2(i)}`;
+        bucketKeys.push(ds);
+        labels.push(i === 1 || i === days || (i % 5 === 0 && i <= days - 3) ? String(i) : '');
+        fullLabels.push(`${statAnchor.getMonth() + 1}월 ${i}일`);
+      }
+    } else {
+      for (let i = 0; i < 12; i++) {
+        bucketKeys.push(i);
+        labels.push(`${i + 1}`);
+        fullLabels.push(`${i + 1}월`);
+      }
+    }
+
+    const series = rowsInOrder.map(r => {
+      const isRep = r.ex.unit === '회';
+      let values;
+      if (mode === 'day') {
+        values = new Array(bucketKeys.length).fill(0);
+        for (const e of (r.dayEntries[curDs] || [])) {
+          const h = (e.ts ? new Date(e.ts).getHours() : 0) - dayMinH;
+          if (h < 0 || h >= values.length) continue;
+          const sets = Math.max(1, e.sets || 1);
+          if (metric === 'weight') {
+            const w = Number(e.weightKg) || 0;
+            if (w <= 0) continue;
+            const v = isRep ? w * (e.value || 0) * sets : w;
+            values[h] = isRep ? values[h] + v : Math.max(values[h], v);
+          } else {
+            values[h] += (e.value || 0) * sets;
+          }
+        }
+      } else if (mode === 'year') {
+        values = (metric === 'weight' ? r.byMonthW : r.byMonth).slice(0, 12);
+      } else {
+        const src = metric === 'weight' ? r.byDateW : r.byDate;
+        values = bucketKeys.map(k => src[k] || 0);
+      }
+      return { id: r.ex.id, ex: r.ex, row: r, values };
+    });
+    return { labels, fullLabels, series, metric, period: statPeriod };
+  }
+
+  function combinedLegendTotal(s, metric) {
+    const r = s.row;
+    if (metric === 'weight') {
+      if (!(r.maxW > 0)) return '중량 없음';
+      return r.ex.unit === '회' ? fmtKg(r.vol) : `최고 ${fmtKg(r.maxW)}`;
+    }
+    return `${r.total.toLocaleString('ko-KR')}${r.ex.unit}`;
+  }
+
+  function niceMax(v) {
+    if (!(v > 0)) return 1;
+    const exp = Math.floor(Math.log10(v));
+    const f = v / Math.pow(10, exp);
+    const nf = f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10;
+    return nf * Math.pow(10, exp);
+  }
+
+  function drawCombinedChart(canvas, model, activeIds, selectedIdx) {
+    const wrap = canvas.parentElement;
+    const w = wrap.clientWidth || 320;
+    const h = wrap.clientHeight || 230;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+
+    const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const textQuiet = isDark ? '#9BA1AE' : '#656B75';
+    const gridColor = isDark ? 'rgba(255,255,255,0.09)' : 'rgba(0,0,0,0.07)';
+    const bandColor = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.055)';
+
+    const padL = 32, padR = 6, padT = 10, padB = 20;
+    const cw = w - padL - padR;
+    const ch = h - padT - padB;
+    const n = model.labels.length;
+    const geom = { padL, cw, n };
+    if (!n) return geom;
+
+    const active = model.series.filter(s => activeIds.has(s.id));
+    let maxV = 0;
+    for (const s of active) for (const v of s.values) if (v > maxV) maxV = v;
+
+    ctx.textBaseline = 'middle';
+    if (!active.length || maxV <= 0) {
+      ctx.fillStyle = textQuiet;
+      ctx.font = '500 12px Pretendard, system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      const msg = !active.length ? '켜진 운동이 없어요 · 위 범례를 눌러 켜 보세요' : (model.metric === 'weight' ? '이 기간에는 중량 기록이 없어요' : '표시할 데이터가 아직 없어요');
+      ctx.fillText(msg, w / 2, h / 2);
+      return geom;
+    }
+
+    const nice = niceMax(maxV);
+    for (let t = 0; t <= 2; t++) {
+      const val = nice * t / 2;
+      const y = Math.round(padT + ch - (val / nice) * ch) + 0.5;
+      ctx.strokeStyle = gridColor;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(padL, y);
+      ctx.lineTo(w - padR, y);
+      ctx.stroke();
+      ctx.fillStyle = textQuiet;
+      ctx.font = '500 9px Pretendard, system-ui, sans-serif';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(fmtBarValue(val), padL - 5, y);
+    }
+
+    const slot = cw / n;
+    if (selectedIdx != null && selectedIdx >= 0 && selectedIdx < n) {
+      ctx.fillStyle = bandColor;
+      roundRect(ctx, padL + selectedIdx * slot + 1, padT, Math.max(2, slot - 2), ch, 4);
+      ctx.fill();
+    }
+
+    const K = active.length;
+    const groupW = Math.min(slot * 0.86, K * 15 + (K - 1) * 2);
+    const gap = K > 1 ? Math.min(2, Math.max(0.6, groupW * 0.07)) : 0;
+    const bw = Math.max(1.4, (groupW - gap * (K - 1)) / K);
+    const realW = bw * K + gap * (K - 1);
+
+    for (let i = 0; i < n; i++) {
+      const gx = padL + i * slot + (slot - realW) / 2;
+      for (let k = 0; k < K; k++) {
+        const v = active[k].values[i] || 0;
+        if (v <= 0) continue;
+        const bh = Math.max(2, (v / nice) * ch);
+        const x = gx + k * (bw + gap);
+        const y = padT + ch - bh;
+        ctx.fillStyle = active[k].ex.color;
+        roundRect(ctx, x, y, bw, bh, Math.min(3, bw / 2, bh / 2));
+        ctx.fill();
+      }
+      if (model.labels[i]) {
+        ctx.fillStyle = textQuiet;
+        ctx.font = '500 10px Pretendard, system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'alphabetic';
+        ctx.fillText(model.labels[i], padL + i * slot + slot / 2, h - 5);
+      }
+    }
+    return geom;
+  }
+
+  function combinedTipText(model) {
+    const active = model.series.filter(s => !combinedHidden.has(s.id));
+    if (!active.length) return '위 범례에서 운동을 눌러 그래프에 켜 보세요.';
+    if (combinedSelected == null || combinedSelected < 0 || combinedSelected >= model.labels.length) {
+      return '막대를 누르면 그 구간의 값이 보여요';
+    }
+    const parts = [];
+    for (const s of active) {
+      const v = s.values[combinedSelected] || 0;
+      if (v <= 0) continue;
+      const txt = model.metric === 'weight'
+        ? (s.ex.unit === '회' ? fmtKg(v) : `최고 ${fmtKg(v)}`)
+        : `${v.toLocaleString('ko-KR')}${s.ex.unit}`;
+      parts.push(`${s.ex.name} ${txt}`);
+    }
+    return `${model.fullLabels[combinedSelected]} · ${parts.length ? parts.join(' · ') : '기록 없음'}`;
+  }
+
+  function refreshCombinedView() {
+    const model = lastCombined;
+    const el = document.getElementById('statCombined');
+    if (!model || !el) return;
+    const canvas = el.querySelector('#combinedCanvas');
+    if (!canvas) return;
+    const activeIds = new Set(model.series.filter(s => !combinedHidden.has(s.id)).map(s => s.id));
+    combinedGeom = drawCombinedChart(canvas, model, activeIds, combinedSelected);
+    const tip = el.querySelector('#combinedTip');
+    if (tip) {
+      tip.textContent = combinedTipText(model);
+      tip.classList.toggle('on', combinedSelected != null && activeIds.size > 0);
+    }
+  }
+
+  function renderCombinedChart(st) {
+    const el = document.getElementById('statCombined');
+    el.innerHTML = `
+      <div class="combined-chart-wrap"><canvas id="combinedCanvas" aria-label="운동 통합 그래프"></canvas></div>
+      <div class="combined-legend" id="combinedLegend"></div>
+      <div class="combined-tip" id="combinedTip"></div>
+      <p class="inline-hint" id="combinedHint" style="display:none"></p>
+    `;
+    const model = buildCombinedModel(st);
+    const key = `${statPeriod}|${toDateStr(statAnchor)}|${statMetric}`;
+    if (combinedKey !== key) {
+      combinedKey = key;
+      combinedSelected = null;
+    }
+    if (combinedSelected != null && combinedSelected >= model.labels.length) combinedSelected = null;
+    lastCombined = model;
+
+    const legend = el.querySelector('#combinedLegend');
+    for (const s of model.series) {
+      const on = !combinedHidden.has(s.id);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'legend-chip ' + (on ? 'on' : 'off');
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      btn.dataset.exId = s.id;
+      btn.innerHTML = `<span class="legend-dot" style="background:${s.ex.color}"></span><span class="legend-name">${escapeHtml(s.ex.name)}</span><span class="legend-val">${escapeHtml(combinedLegendTotal(s, model.metric))}</span>`;
+      btn.addEventListener('click', () => {
+        if (combinedHidden.has(s.id)) combinedHidden.delete(s.id);
+        else combinedHidden.add(s.id);
+        renderStats();
+      });
+      legend.appendChild(btn);
+    }
+
+    const active = model.series.filter(s => !combinedHidden.has(s.id));
+    const units = new Set(active.map(s => s.ex.unit));
+    const hint = el.querySelector('#combinedHint');
+    if (model.metric === 'count' && units.size > 1) {
+      hint.textContent = '회·초·분 단위가 섞여 있어 운동마다 적힌 단위의 숫자를 그대로 한 그래프에 그렸어요. 막대를 누르면 운동별 단위로 값이 보여요.';
+      hint.style.display = '';
+    } else if (model.metric === 'weight' && active.some(s => s.ex.unit !== '회')) {
+      hint.textContent = '회 단위 운동은 총 중량(kg × 횟수 × 세트), 초·분 단위 운동은 그 구간의 최고 중량(kg)이에요.';
+      hint.style.display = '';
+    } else {
+      hint.style.display = 'none';
+    }
+
+    const canvas = el.querySelector('#combinedCanvas');
+    canvas.addEventListener('click', (e) => {
+      if (!combinedGeom || !combinedGeom.n) return;
+      const rect = canvas.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const idx = Math.floor((x - combinedGeom.padL) / (combinedGeom.cw / combinedGeom.n));
+      if (idx < 0 || idx >= combinedGeom.n) combinedSelected = null;
+      else combinedSelected = (combinedSelected === idx ? null : idx);
+      refreshCombinedView();
+    });
+    refreshCombinedView();
   }
 
   function fmtBarValue(v) {
@@ -2716,6 +3296,11 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   }));
   document.querySelectorAll('#metricToggle button').forEach(b => b.addEventListener('click', () => {
     statMetric = b.dataset.metric === 'weight' ? 'weight' : 'count';
+    renderStats();
+  }));
+  document.querySelectorAll('#graphToggle button').forEach(b => b.addEventListener('click', () => {
+    statGraphMode = b.dataset.graph === 'individual' ? 'individual' : 'combined';
+    if (statGraphMode === 'combined') statExFilter = 'all';
     renderStats();
   }));
   document.getElementById('statPrev').addEventListener('click', () => stepStatAnchor(-1));
@@ -2848,7 +3433,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
     const lineCol = 'rgba(255,255,255,0.22)';
 
     const restText = formatRest(st.totalRest);
-    const sessInfo = getSessionInfo(sharePeriod, st.range);
+    const sessLines = getShareSessionLines(sharePeriod, st.range);
 
     if (shareLayout === 'bottom') {
       const yBase = H - (shareRatio === 'story' ? 190 : 110);
@@ -2917,12 +3502,18 @@ button:focus-visible, input:focus-visible, select:focus-visible {
       ctx.fillStyle = soft;
       ctx.font = '700 34px Pretendard, system-ui, sans-serif';
       ctx.fillText(`${periodTitle} · ${st.range.label} · ${st.totalSets}세트`, padX, cy);
-      if (sessInfo && sessInfo.text) {
-        cy -= 64;
+      if (sessLines) {
+        cy -= sessLines.sub ? 102 : 64;
         ctx.fillStyle = soft;
         ctx.font = '700 32px Pretendard, system-ui, sans-serif';
         ctx.textAlign = 'left';
-        ctx.fillText(`운동 시간  ${sessInfo.text}`, padX, cy);
+        ctx.fillText(`운동 시간  ${sessLines.main}`, padX, cy);
+        if (sessLines.sub) {
+          cy += 44;
+          ctx.fillStyle = soft;
+          ctx.font = '600 26px Pretendard, system-ui, sans-serif';
+          drawFitText(ctx, sessLines.sub, padX, cy, W - padX * 2, 26, 600, 'left');
+        }
       }
     } else if (shareLayout === 'center') {
       const midY = H / 2;
@@ -2930,15 +3521,21 @@ button:focus-visible, input:focus-visible, select:focus-visible {
       ctx.fillStyle = soft;
       ctx.font = '700 34px Pretendard, system-ui, sans-serif';
       ctx.fillText(`${periodTitle} · ${st.range.label}`, W / 2, midY - 400);
-      const hasSess = !!(sessInfo && sessInfo.text);
+      const hasSess = !!sessLines;
+      const hasSessSub = !!(sessLines && sessLines.sub);
       if (hasSess) {
         ctx.fillStyle = soft;
         ctx.font = '600 30px Pretendard, system-ui, sans-serif';
-        ctx.fillText(`운동 시간  ${sessInfo.text}`, W / 2, midY - 344);
+        drawFitText(ctx, `운동 시간  ${sessLines.main}`, W / 2, midY - 344, W - padX * 2, 30, 600, 'center');
+        if (hasSessSub) {
+          ctx.fillStyle = soft;
+          ctx.font = '500 25px Pretendard, system-ui, sans-serif';
+          drawFitText(ctx, sessLines.sub, W / 2, midY - 304, W - padX * 2, 25, 500, 'center');
+        }
       }
 
       // Exercise totals list
-      let cy = midY - (hasSess ? 262 : 300);
+      let cy = midY - (hasSessSub ? 232 : hasSess ? 262 : 300);
       for (const it of items.slice(0, 6)) {
         const wTxt = shareItemWeightTxt(it);
         const line = `${it.ex.name}  ${it.total.toLocaleString('ko-KR')}${it.ex.unit}${wTxt ? ' · ' + wTxt : ''}`;
@@ -2985,14 +3582,20 @@ button:focus-visible, input:focus-visible, select:focus-visible {
       ctx.font = '700 30px Pretendard, system-ui, sans-serif';
       ctx.fillText(st.range.label, padX, startY);
 
-      const hasSess = !!(sessInfo && sessInfo.text);
+      const hasSess = !!sessLines;
+      const hasSessSub = !!(sessLines && sessLines.sub);
       if (hasSess) {
         ctx.fillStyle = soft;
         ctx.font = '600 30px Pretendard, system-ui, sans-serif';
-        ctx.fillText(`운동 시간  ${sessInfo.text}`, padX, startY + 54);
+        drawFitText(ctx, `운동 시간  ${sessLines.main}`, padX, startY + 54, W - padX * 2, 30, 600, 'left');
+        if (hasSessSub) {
+          ctx.fillStyle = soft;
+          ctx.font = '500 25px Pretendard, system-ui, sans-serif';
+          drawFitText(ctx, sessLines.sub, padX, startY + 90, W - padX * 2, 25, 500, 'left');
+        }
       }
 
-      let cy = startY + (hasSess ? 152 : 100);
+      let cy = startY + (hasSessSub ? 162 : hasSess ? 152 : 100);
       for (const it of items) {
         const wTxt = shareItemWeightTxt(it);
         const line = `${it.ex.name}  ${it.total.toLocaleString('ko-KR')}${it.ex.unit}${wTxt ? ' · ' + wTxt : ''}`;
