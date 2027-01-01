@@ -1,0 +1,25 @@
+{
+  "name": "맨몸운동 기록",
+  "short_name": "맨몸운동",
+  "description": "턱걸이·딥스·푸쉬업·스쿼트 및 커스텀 운동 기록, 일·주·월·년 통계, 인스타 사진 공유",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#101114",
+  "theme_color": "#0C1A35",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
