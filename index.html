@@ -1,0 +1,2148 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0C1A35">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>맨몸운동 기록</title>
+<style>
+:root {
+  --ground: #F6F7F9;
+  --card: #FFFFFF;
+  --fill: #F1F2F5;
+  --fill-strong: #E6E8ED;
+  --text: #111214;
+  --quiet: #656B75;
+  --faint: #9AA0A8;
+  --key: #111214;
+  --on-key: #FFFFFF;
+  --accent: #2563EB;
+  --accent-soft: rgb(37 99 235 / .12);
+  --danger: #DC2626;
+  --danger-soft: rgb(220 38 38 / .12);
+  --ok: #16A34A;
+  --ok-soft: rgb(22 163 74 / .12);
+  --radius-card: 20px;
+  --radius-part: 12px;
+  --nav-h: 64px;
+  --shadow-sheet: 0 12px 36px rgb(0 0 0 / .20);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #101114;
+    --card: #1B1D22;
+    --fill: rgb(255 255 255 / .08);
+    --fill-strong: rgb(255 255 255 / .14);
+    --text: #F4F5F7;
+    --quiet: #B0B5C0;
+    --faint: #777E8B;
+    --key: #F4F5F7;
+    --on-key: #111214;
+    --accent: #60A5FA;
+    --accent-soft: rgb(96 165 250 / .16);
+    --danger: #F87171;
+    --danger-soft: rgb(248 113 113 / .16);
+    --ok: #4ADE80;
+    --ok-soft: rgb(74 222 128 / .16);
+    --shadow-sheet: 0 12px 36px rgb(0 0 0 / .55);
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--ground);
+  color: var(--text);
+  font-family: Pretendard, system-ui, -apple-system, sans-serif;
+  font-variant-numeric: tabular-nums;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  -webkit-tap-highlight-color: transparent;
+}
+body {
+  min-height: 100dvh;
+  padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 20px);
+}
+
+.app {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 16px 16px 0;
+}
+@media (min-width: 760px) {
+  .app { padding: 24px 24px 0; }
+}
+
+.view { display: none; flex-direction: column; gap: 14px; }
+.view.active { display: flex; }
+
+.glyph {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  display: inline-block;
+  vertical-align: middle;
+}
+.glyph-sm { width: 16px; height: 16px; }
+.glyph-lg { width: 24px; height: 24px; }
+
+button, input, select, textarea {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  background: none;
+  margin: 0;
+  appearance: none;
+  -webkit-appearance: none;
+}
+button {
+  cursor: pointer;
+  min-height: 44px;
+  transition: transform 120ms ease-out, opacity 120ms ease-out, background-color 120ms ease-out;
+}
+button:active { transform: scale(.97); }
+button:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Header row */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+}
+.page-title {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+.date-nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--card);
+  border-radius: 999px;
+  padding: 2px;
+}
+.date-nav button {
+  width: 40px;
+  height: 40px;
+  min-height: 40px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  color: var(--text);
+}
+.date-nav .date-label {
+  padding: 0 6px;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  width: auto;
+  min-width: 92px;
+}
+
+/* Cards */
+.card {
+  background: var(--card);
+  border-radius: var(--radius-card);
+  padding: 18px;
+  min-width: 0;
+}
+.hero {
+  background: linear-gradient(135deg, #0C1A35 0%, #17376E 55%, #0D213B 100%);
+  color: #FFFFFF;
+  border-radius: var(--radius-card);
+  padding: 20px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.hero-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.hero-label {
+  font-size: 13px;
+  color: rgb(255 255 255 / .76);
+  margin-bottom: 4px;
+}
+.hero-figure {
+  font-size: 38px;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+.hero-unit {
+  font-size: 18px;
+  font-weight: 600;
+  color: rgb(255 255 255 / .76);
+  margin-left: 4px;
+}
+.hero-share-btn {
+  background: rgb(255 255 255 / .16);
+  color: #FFFFFF;
+  border-radius: 999px;
+  padding: 0 14px;
+  min-height: 40px;
+  font-size: 13px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.hero-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.hero-stat {
+  background: rgb(255 255 255 / .12);
+  border-radius: var(--radius-part);
+  padding: 10px 12px;
+}
+.hero-stat-val {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.hero-stat-lbl {
+  font-size: 12px;
+  color: rgb(255 255 255 / .72);
+  margin-top: 2px;
+}
+
+/* Section headings */
+.sec-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.sec-title {
+  font-size: 15px;
+  font-weight: 700;
+  margin: 0;
+}
+.sec-sub {
+  font-size: 13px;
+  color: var(--quiet);
+}
+
+/* Exercise list */
+.ex-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ex-row {
+  background: var(--fill);
+  border-radius: 16px;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  width: 100%;
+  text-align: left;
+}
+.ex-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+.ex-info {
+  flex: 1;
+  min-width: 0;
+}
+.ex-name-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.ex-name {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+}
+.ex-meta {
+  font-size: 12px;
+  color: var(--quiet);
+  margin-top: 2px;
+}
+.ex-val {
+  text-align: right;
+  flex-shrink: 0;
+}
+.ex-val-num {
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.ex-val-unit {
+  font-size: 12px;
+  color: var(--quiet);
+  margin-left: 2px;
+}
+.ex-plus {
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  background: var(--card);
+  display: grid;
+  place-items: center;
+  color: var(--text);
+  flex-shrink: 0;
+}
+.add-ex-btn {
+  margin-top: 10px;
+  width: 100%;
+  background: var(--fill);
+  border-radius: var(--radius-part);
+  padding: 12px 14px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--quiet);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+/* Timeline logs */
+.log-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.log-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 4px;
+  min-height: 48px;
+}
+.log-time {
+  font-size: 12px;
+  color: var(--quiet);
+  width: 44px;
+  flex-shrink: 0;
+}
+.log-body {
+  flex: 1;
+  min-width: 0;
+}
+.log-main {
+  font-size: 14px;
+  font-weight: 600;
+}
+.log-note {
+  font-size: 12px;
+  color: var(--quiet);
+  margin-top: 2px;
+}
+.log-del {
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  color: var(--quiet);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 0 8px;
+}
+.log-del.confirm {
+  background: var(--danger-soft);
+  color: var(--danger);
+  width: auto;
+}
+.empty-msg {
+  font-size: 13px;
+  color: var(--quiet);
+  text-align: center;
+  padding: 20px 8px;
+}
+
+/* Segmented pills */
+.seg {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  background: var(--card);
+  border-radius: 999px;
+  padding: 4px;
+}
+.seg-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.seg-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.seg button {
+  min-height: 40px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--quiet);
+}
+.seg button.active {
+  background: var(--key);
+  color: var(--on-key);
+}
+
+/* Filter chips */
+.chip-row {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+  scrollbar-width: none;
+  min-width: 0;
+}
+.chip-row::-webkit-scrollbar { display: none; }
+.chip {
+  flex-shrink: 0;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--quiet);
+  font-size: 13px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.chip.active {
+  background: var(--key);
+  color: var(--on-key);
+}
+
+/* Chart canvas */
+.chart-wrap {
+  width: 100%;
+  height: 220px;
+  position: relative;
+}
+.chart-wrap canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Stats breakdown rows */
+.stat-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.stat-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.stat-row-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.stat-row-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.stat-row-val {
+  font-size: 14px;
+  font-weight: 700;
+}
+.stat-row-sub {
+  font-size: 12px;
+  color: var(--quiet);
+}
+.bar-track {
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--fill);
+  overflow: hidden;
+}
+.bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 220ms ease-out;
+}
+
+/* Primary action button */
+.btn-primary {
+  width: 100%;
+  min-height: 48px;
+  border-radius: 14px;
+  background: var(--key);
+  color: var(--on-key);
+  font-size: 15px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.btn-secondary {
+  width: 100%;
+  min-height: 46px;
+  border-radius: 14px;
+  background: var(--fill);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.btn-danger {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+/* Share studio */
+.preview-box {
+  background: var(--fill);
+  border-radius: var(--radius-card);
+  padding: 12px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.preview-box.checker {
+  background-image:
+    linear-gradient(45deg, rgb(128 128 128 / .18) 25%, transparent 25%),
+    linear-gradient(-45deg, rgb(128 128 128 / .18) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, rgb(128 128 128 / .18) 75%),
+    linear-gradient(-45deg, transparent 75%, rgb(128 128 128 / .18) 75%);
+  background-size: 16px 16px;
+  background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+}
+#shareCanvas {
+  max-width: 100%;
+  max-height: 420px;
+  border-radius: 12px;
+  display: block;
+}
+.share-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.bg-swatches {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.swatch {
+  min-height: 44px;
+  border-radius: 12px;
+  background: var(--fill);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--quiet);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 0 6px;
+}
+.swatch.active {
+  background: var(--key);
+  color: var(--on-key);
+}
+.field-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--quiet);
+  margin-bottom: 6px;
+}
+.field-input {
+  width: 100%;
+  min-height: 46px;
+  background: var(--fill);
+  border-radius: var(--radius-part);
+  padding: 0 14px;
+  font-size: 15px;
+  color: var(--text);
+}
+.field-input::placeholder { color: var(--faint); }
+.range-input {
+  width: 100%;
+  height: 36px;
+  background: transparent;
+}
+.range-input::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--fill-strong);
+}
+.range-input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--key);
+  margin-top: -8px;
+}
+.share-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+@media (min-width: 720px) {
+  .share-layout {
+    display: grid;
+    grid-template-columns: 320px minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+  }
+}
+.hidden-file {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+.photo-btn-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+}
+
+/* Bottom navigation */
+.bottom-nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: var(--card);
+  padding: 6px 12px calc(6px + env(safe-area-inset-bottom));
+  display: flex;
+  justify-content: center;
+  z-index: 20;
+  box-shadow: 0 -1px 0 rgb(0 0 0 / .06);
+}
+@media (prefers-color-scheme: dark) {
+  .bottom-nav { box-shadow: 0 -1px 0 rgb(255 255 255 / .07); }
+}
+.bottom-nav-inner {
+  width: 100%;
+  max-width: 520px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+}
+.nav-btn {
+  min-height: 52px;
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--quiet);
+}
+.nav-btn.active {
+  color: var(--text);
+  background: var(--fill);
+}
+
+/* Bottom sheet modal */
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgb(0 0 0 / .48);
+  z-index: 50;
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+}
+.sheet-backdrop.open { display: flex; }
+@media (min-width: 640px) {
+  .sheet-backdrop.open { align-items: center; padding: 20px; }
+}
+.sheet {
+  width: 100%;
+  max-width: 480px;
+  background: var(--card);
+  border-radius: 24px 24px 0 0;
+  padding: 18px 18px calc(22px + env(safe-area-inset-bottom));
+  box-shadow: var(--shadow-sheet);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-height: 90dvh;
+  overflow-y: auto;
+}
+@media (min-width: 640px) {
+  .sheet { border-radius: 24px; padding-bottom: 22px; }
+}
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.sheet-title {
+  font-size: 18px;
+  font-weight: 700;
+  margin: 0;
+}
+.icon-btn {
+  width: 40px;
+  height: 40px;
+  min-height: 40px;
+  border-radius: 999px;
+  background: var(--fill);
+  display: grid;
+  place-items: center;
+}
+.stepper-row {
+  display: grid;
+  grid-template-columns: 52px 1fr 52px;
+  gap: 8px;
+  align-items: center;
+}
+.step-btn {
+  min-height: 52px;
+  border-radius: 14px;
+  background: var(--fill);
+  display: grid;
+  place-items: center;
+}
+.big-input {
+  min-height: 56px;
+  text-align: center;
+  font-size: 28px;
+  font-weight: 800;
+  background: var(--fill);
+  border-radius: 14px;
+  width: 100%;
+}
+.quick-chips {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+.quick-chip {
+  min-height: 42px;
+  border-radius: 12px;
+  background: var(--fill);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+}
+.color-picks {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.color-pick {
+  width: 40px;
+  height: 40px;
+  min-height: 40px;
+  border-radius: 999px;
+  position: relative;
+}
+.color-pick.active::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 999px;
+  border: 2px solid var(--text);
+}
+
+/* Toast */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 16px);
+  transform: translateX(-50%) translateY(12px);
+  background: var(--key);
+  color: var(--on-key);
+  padding: 10px 16px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 160ms ease-out, transform 160ms ease-out;
+  z-index: 60;
+  white-space: nowrap;
+}
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+.inline-hint {
+  font-size: 12px;
+  color: var(--quiet);
+  line-height: 1.45;
+  margin: 0;
+}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <symbol id="glyph-chevron-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="glyph-chevron-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="glyph-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+  <symbol id="glyph-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></symbol>
+  <symbol id="glyph-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+  <symbol id="glyph-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></symbol>
+  <symbol id="glyph-share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98"/><path d="m15.41 6.51-6.82 3.98"/></symbol>
+  <symbol id="glyph-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></symbol>
+  <symbol id="glyph-camera" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></symbol>
+  <symbol id="glyph-dumbbell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6.5 6.5 11 11"/><path d="m21 21-1-1"/><path d="m3 3 1 1"/><path d="m18 22 4-4"/><path d="m2 6 4-4"/><path d="m3 10 7-7"/><path d="m14 21 7-7"/></symbol>
+  <symbol id="glyph-chart-bar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></symbol>
+</svg>
+<div class="app">
+
+  <!-- TAB 1: RECORD -->
+  <section id="view-record" class="view active" aria-label="기록">
+    <div class="topbar">
+      <h1 class="page-title">맨몸운동 기록</h1>
+      <div class="date-nav">
+        <button id="recPrev" aria-label="이전 날짜"><svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-left"></use></svg></button>
+        <button id="recTodayBtn" class="date-label" aria-label="오늘로 이동"></button>
+        <button id="recNext" aria-label="다음 날짜"><svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg></button>
+      </div>
+    </div>
+
+    <div class="hero">
+      <div class="hero-top">
+        <div>
+          <div class="hero-label" id="recHeroLabel">오늘 총 반복</div>
+          <div class="hero-figure"><span id="recTotalReps">0</span><span class="hero-unit">회</span></div>
+        </div>
+        <button class="hero-share-btn" id="heroToShareBtn">
+          <svg class="glyph glyph-sm" aria-hidden="true"><use href="#glyph-share"></use></svg>
+          공유 카드
+        </button>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <div class="hero-stat-val" id="recSetsCount">0세트</div>
+          <div class="hero-stat-lbl">완료 세트</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-val" id="recExDone">0종목</div>
+          <div class="hero-stat-lbl">실행 종목</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-val" id="recStreak">0일</div>
+          <div class="hero-stat-lbl">연속 기록</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec-head">
+        <h2 class="sec-title">운동 목록</h2>
+        <span class="sec-sub">눌러서 세트 기록</span>
+      </div>
+      <div id="exList" class="ex-list"></div>
+      <button id="openAddExBtn" class="add-ex-btn">
+        <svg class="glyph glyph-sm" aria-hidden="true"><use href="#glyph-plus"></use></svg>
+        운동 추가 (플랭크·버피·런지 등)
+      </button>
+    </div>
+
+    <div class="card">
+      <div class="sec-head">
+        <h2 class="sec-title" id="logListTitle">이날의 기록</h2>
+        <span class="sec-sub" id="logListCount"></span>
+      </div>
+      <div id="logList" class="log-list"></div>
+    </div>
+  </section>
+
+  <!-- TAB 2: STATS -->
+  <section id="view-stats" class="view" aria-label="통계">
+    <div class="topbar">
+      <h1 class="page-title">운동 통계</h1>
+      <div class="date-nav">
+        <button id="statPrev" aria-label="이전 기간"><svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-left"></use></svg></button>
+        <button id="statPeriodBtn" class="date-label"></button>
+        <button id="statNext" aria-label="다음 기간"><svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg></button>
+      </div>
+    </div>
+
+    <div class="seg" role="tablist" aria-label="기간 단위">
+      <button data-period="day">일</button>
+      <button data-period="week" class="active">주</button>
+      <button data-period="month">월</button>
+      <button data-period="year">년</button>
+    </div>
+
+    <div id="statExChips" class="chip-row"></div>
+
+    <div class="hero">
+      <div class="hero-top">
+        <div>
+          <div class="hero-label" id="statHeroLabel">이번 주 합계</div>
+          <div class="hero-figure"><span id="statHeroVal">0</span><span class="hero-unit" id="statHeroUnit">회</span></div>
+        </div>
+        <button class="hero-share-btn" id="statToShareBtn">
+          <svg class="glyph glyph-sm" aria-hidden="true"><use href="#glyph-share"></use></svg>
+          이미지로 저장
+        </button>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <div class="hero-stat-val" id="statWorkoutDays">0일</div>
+          <div class="hero-stat-lbl">운동일</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-val" id="statTotalSets">0세트</div>
+          <div class="hero-stat-lbl">총 세트</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-val" id="statBestVal">-</div>
+          <div class="hero-stat-lbl" id="statBestLbl">최고 1세트</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec-head">
+        <h2 class="sec-title" id="chartTitle">추이</h2>
+        <span class="sec-sub" id="chartSub"></span>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="statChart"></canvas>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec-head">
+        <h2 class="sec-title">종목별 상세</h2>
+        <span class="sec-sub" id="breakdownSub"></span>
+      </div>
+      <div id="statBreakdown" class="stat-rows"></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: SHARE -->
+  <section id="view-share" class="view" aria-label="공유">
+    <div class="topbar">
+      <h1 class="page-title">공유 카드 만들기</h1>
+    </div>
+
+    <div class="share-layout share-grid">
+      <div class="card">
+        <div id="previewBox" class="preview-box">
+          <canvas id="shareCanvas" width="1080" height="1920"></canvas>
+        </div>
+        <div style="height:12px"></div>
+        <div class="share-actions">
+          <button id="shareDirectBtn" class="btn-primary">
+            <svg class="glyph glyph-sm" aria-hidden="true"><use href="#glyph-share"></use></svg>
+            공유 · 인스타
+          </button>
+          <a id="downloadLink" class="btn-secondary" download="workout-card.png" style="text-decoration:none">
+            <svg class="glyph glyph-sm" aria-hidden="true"><use href="#glyph-download"></use></svg>
+            이미지 저장
+          </a>
+        </div>
+        <p class="inline-hint" style="margin-top:10px">투명 배경으로 저장하면 인스타 스토리에서 운동 사진·영상 위에 스티커처럼 얹을 수 있어요.</p>
+      </div>
+
+      <div class="share-grid">
+        <div class="card share-grid">
+          <div>
+            <span class="field-label">비율</span>
+            <div class="seg seg-2" id="ratioSeg">
+              <button data-ratio="story" class="active">스토리 (9:16)</button>
+              <button data-ratio="feed">피드 (4:5)</button>
+            </div>
+          </div>
+
+          <div>
+            <span class="field-label">담을 통계 기간</span>
+            <div class="seg" id="sharePeriodSeg">
+              <button data-speriod="day" class="active">일</button>
+              <button data-speriod="week">주</button>
+              <button data-speriod="month">월</button>
+              <button data-speriod="year">년</button>
+            </div>
+          </div>
+
+          <div>
+            <span class="field-label">배경</span>
+            <div class="bg-swatches" id="bgSwatches">
+              <button class="swatch active" data-bg="dark">다크</button>
+              <button class="swatch" data-bg="ocean">오션</button>
+              <button class="swatch" data-bg="transparent">투명 PNG</button>
+              <button class="swatch" data-bg="photo">내 사진</button>
+            </div>
+            <div style="height:8px"></div>
+            <input id="photoInput" class="hidden-file" type="file" accept="image/*">
+            <div class="photo-btn-row">
+              <button id="pickPhotoBtn" class="btn-secondary">
+                <svg class="glyph glyph-sm" aria-hidden="true"><use href="#glyph-camera"></use></svg>
+                사진 선택 · 촬영
+              </button>
+              <button id="clearPhotoBtn" class="btn-secondary" style="padding:0 14px;display:none">제거</button>
+            </div>
+          </div>
+
+          <div id="dimWrap" style="display:none">
+            <span class="field-label">사진 어둡게 (<span id="dimVal">42</span>%)</span>
+            <input id="dimRange" class="range-input" type="range" min="0" max="75" value="42">
+          </div>
+
+          <div>
+            <span class="field-label">레이아웃</span>
+            <div class="seg seg-3" id="layoutSeg">
+              <button data-layout="bottom" class="active">하단</button>
+              <button data-layout="center">중앙</button>
+              <button data-layout="minimal">미니멀</button>
+            </div>
+          </div>
+
+          <div>
+            <label class="field-label" for="shareTagInput">하단 한 줄 문구 (선택)</label>
+            <input id="shareTagInput" class="field-input" type="text" maxlength="40" placeholder="예: @myid · 오운완">
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<!-- Bottom nav -->
+<nav class="bottom-nav" aria-label="탭 메뉴">
+  <div class="bottom-nav-inner">
+    <button class="nav-btn active" data-tab="record">
+      <svg class="glyph" aria-hidden="true"><use href="#glyph-dumbbell"></use></svg>
+      <span>기록</span>
+    </button>
+    <button class="nav-btn" data-tab="stats">
+      <svg class="glyph" aria-hidden="true"><use href="#glyph-chart-bar"></use></svg>
+      <span>통계</span>
+    </button>
+    <button class="nav-btn" data-tab="share">
+      <svg class="glyph" aria-hidden="true"><use href="#glyph-share"></use></svg>
+      <span>공유</span>
+    </button>
+  </div>
+</nav>
+
+<!-- Log Set Sheet -->
+<div id="logSheet" class="sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="logSheetTitle">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 id="logSheetTitle" class="sheet-title">세트 기록</h2>
+      <div style="display:flex;gap:6px">
+        <button id="deleteExBtn" class="icon-btn" aria-label="커스텀 운동 삭제" style="display:none;color:var(--danger)">
+          <svg class="glyph glyph-sm" aria-hidden="true"><use href="#glyph-trash"></use></svg>
+        </button>
+        <button id="closeLogSheet" class="icon-btn" aria-label="닫기">
+          <svg class="glyph glyph-sm" aria-hidden="true"><use href="#glyph-x"></use></svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="deleteExConfirm" style="display:none;background:var(--danger-soft);border-radius:14px;padding:12px;">
+      <p style="margin:0 0 10px;font-size:13px;font-weight:600;color:var(--danger)">이 운동을 목록에서 지울까요? 이미 저장된 날짜 기록은 남아요.</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <button id="cancelDelEx" class="btn-secondary" style="min-height:40px">취소</button>
+        <button id="confirmDelEx" class="btn-secondary btn-danger" style="min-height:40px;font-weight:700">삭제</button>
+      </div>
+    </div>
+
+    <div>
+      <span class="field-label" id="logValueLabel">횟수</span>
+      <div class="stepper-row">
+        <button id="valMinusBtn" class="step-btn" aria-label="감소"><svg class="glyph" aria-hidden="true"><use href="#glyph-minus"></use></svg></button>
+        <input id="logValueInput" class="big-input" type="number" inputmode="numeric" min="1" value="10">
+        <button id="valPlusBtn" class="step-btn" aria-label="증가"><svg class="glyph" aria-hidden="true"><use href="#glyph-plus"></use></svg></button>
+      </div>
+      <div style="height:8px"></div>
+      <div id="quickChips" class="quick-chips"></div>
+    </div>
+
+    <div>
+      <span class="field-label">세트 수</span>
+      <div class="seg seg-3" id="setCountSeg" style="grid-template-columns:repeat(4,1fr)">
+        <button data-sets="1" class="active">1세트</button>
+        <button data-sets="2">2세트</button>
+        <button data-sets="3">3세트</button>
+        <button data-sets="5">5세트</button>
+      </div>
+    </div>
+
+    <div>
+      <label class="field-label" for="logNoteInput">메모 (선택)</label>
+      <input id="logNoteInput" class="field-input" type="text" maxlength="40" placeholder="예: 풀레인지, 중량 +10kg">
+    </div>
+
+    <button id="saveLogBtn" class="btn-primary">기록 저장</button>
+  </div>
+</div>
+
+<!-- Add Custom Exercise Sheet -->
+<div id="addExSheet" class="sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="addExTitle">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 id="addExTitle" class="sheet-title">새 운동 추가</h2>
+      <button id="closeAddEx" class="icon-btn" aria-label="닫기">
+        <svg class="glyph glyph-sm" aria-hidden="true"><use href="#glyph-x"></use></svg>
+      </button>
+    </div>
+
+    <div>
+      <label class="field-label" for="newExName">운동 이름</label>
+      <input id="newExName" class="field-input" type="text" maxlength="20" placeholder="예: 플랭크, 버피, 런지">
+    </div>
+
+    <div>
+      <span class="field-label">기록 단위</span>
+      <div class="seg seg-3" id="newExUnitSeg">
+        <button data-unit="회" class="active">회</button>
+        <button data-unit="초">초</button>
+        <button data-unit="분">분</button>
+      </div>
+    </div>
+
+    <div>
+      <span class="field-label">색상</span>
+      <div id="newExColors" class="color-picks"></div>
+    </div>
+
+    <p id="addExError" style="margin:0;font-size:13px;color:var(--danger);display:none"></p>
+
+    <button id="saveNewExBtn" class="btn-primary">운동 추가하기</button>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const DEFAULT_EXERCISES = [
+    { id: 'pullup', name: '턱걸이', unit: '회', color: '#3B82F6', builtin: true, defVal: 10 },
+    { id: 'dips', name: '딥스', unit: '회', color: '#10B981', builtin: true, defVal: 15 },
+    { id: 'pushup', name: '푸쉬업', unit: '회', color: '#F59E0B', builtin: true, defVal: 20 },
+    { id: 'squat', name: '스쿼트', unit: '회', color: '#EF4444', builtin: true, defVal: 20 }
+  ];
+  const PALETTE = ['#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6', '#EC4899', '#06B6D4', '#84CC16'];
+
+  // State (device-local UI state in sessionStorage)
+  let exercises = loadCatalog();
+  let selectedDate = toDateStr(new Date());
+  let statPeriod = 'week'; // day | week | month | year
+  let statAnchor = new Date();
+  let statExFilter = 'all';
+  let activeLogExId = null;
+  let activeSets = 1;
+  let pendingDelLogId = null;
+  let newExUnit = '회';
+  let newExColor = PALETTE[4];
+
+  // Share studio state
+  let shareRatio = 'story'; // story (1080x1920) | feed (1080x1350)
+  let sharePeriod = 'day';
+  let shareBg = 'dark'; // dark | ocean | transparent | photo
+  let shareLayout = 'bottom'; // bottom | center | minimal
+  let shareDim = 42;
+  let shareTag = sessionStorage.getItem('bw_share_tag') || '';
+  let sharePhotoImg = null;
+  let lastShareBlobUrl = null;
+
+  // --- Date helpers ---
+  function pad2(n) { return String(n).padStart(2, '0'); }
+  function toDateStr(d) {
+    return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+  }
+  function parseDateStr(s) {
+    const [y, m, d] = s.split('-').map(Number);
+    return new Date(y, m - 1, d);
+  }
+  function addDays(d, n) {
+    const x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    x.setDate(x.getDate() + n);
+    return x;
+  }
+  const DOW = ['일', '월', '화', '수', '목', '금', '토'];
+  function formatDateKo(s) {
+    const d = parseDateStr(s);
+    const today = toDateStr(new Date());
+    if (s === today) return `오늘 · ${d.getMonth() + 1}/${d.getDate()}`;
+    return `${d.getMonth() + 1}월 ${d.getDate()}일 (${DOW[d.getDay()]})`;
+  }
+  function startOfWeek(d) {
+    const x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    const day = (x.getDay() + 6) % 7; // Mon=0
+    x.setDate(x.getDate() - day);
+    return x;
+  }
+
+  // --- Storage helpers (per-key in localStorage) ---
+  function loadCatalog() {
+    try {
+      const raw = localStorage.getItem('ex_catalog');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length) return parsed;
+      }
+    } catch (_) {}
+    return DEFAULT_EXERCISES.map(x => ({ ...x }));
+  }
+  function saveCatalog() {
+    localStorage.setItem('ex_catalog', JSON.stringify(exercises));
+  }
+  function getDayEntries(dateStr) {
+    try {
+      const raw = localStorage.getItem('log_' + dateStr);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed.entries) ? parsed.entries : [];
+    } catch (_) {
+      return [];
+    }
+  }
+  function saveDayEntries(dateStr, entries) {
+    if (!entries.length) {
+      localStorage.removeItem('log_' + dateStr);
+    } else {
+      localStorage.setItem('log_' + dateStr, JSON.stringify({ entries }));
+    }
+  }
+  function getAllLogDates() {
+    const dates = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith('log_')) dates.push(k.slice(4));
+    }
+    return dates.sort();
+  }
+  function getExById(id) {
+    return exercises.find(e => e.id === id) || { id, name: '삭제된 운동', unit: '회', color: '#9AA0A8', builtin: false, defVal: 10 };
+  }
+  function calcStreak() {
+    let d = new Date();
+    const todayStr = toDateStr(d);
+    if (!getDayEntries(todayStr).length) d = addDays(d, -1);
+    let streak = 0;
+    for (let i = 0; i < 3650; i++) {
+      if (getDayEntries(toDateStr(d)).length) {
+        streak++;
+        d = addDays(d, -1);
+      } else {
+        break;
+      }
+    }
+    return streak;
+  }
+
+  // --- Toast ---
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 1900);
+  }
+
+  // --- Tab switching ---
+  function switchTab(tab) {
+    document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + tab));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    sessionStorage.setItem('bw_tab', tab);
+    if (tab === 'stats') renderStats();
+    if (tab === 'share') renderSharePreview();
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+  document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+  // --- Record tab rendering ---
+  function renderRecord() {
+    document.getElementById('recTodayBtn').textContent = formatDateKo(selectedDate);
+    const entries = getDayEntries(selectedDate);
+    const isToday = selectedDate === toDateStr(new Date());
+    document.getElementById('recHeroLabel').textContent = isToday ? '오늘 총 반복' : `${formatDateKo(selectedDate)} 총 반복`;
+
+    let totalReps = 0;
+    let totalSets = 0;
+    const byEx = {};
+    for (const e of entries) {
+      const ex = getExById(e.exId);
+      const sets = e.sets || 1;
+      const tot = (e.value || 0) * sets;
+      totalSets += sets;
+      if (ex.unit === '회') totalReps += tot;
+      if (!byEx[e.exId]) byEx[e.exId] = { total: 0, sets: 0, best: 0 };
+      byEx[e.exId].total += tot;
+      byEx[e.exId].sets += sets;
+      if ((e.value || 0) > byEx[e.exId].best) byEx[e.exId].best = e.value || 0;
+    }
+
+    document.getElementById('recTotalReps').textContent = totalReps.toLocaleString('ko-KR');
+    document.getElementById('recSetsCount').textContent = `${totalSets}세트`;
+    document.getElementById('recExDone').textContent = `${Object.keys(byEx).length}종목`;
+    document.getElementById('recStreak').textContent = `${calcStreak()}일`;
+
+    // Exercise list
+    const listEl = document.getElementById('exList');
+    listEl.innerHTML = '';
+    for (const ex of exercises) {
+      const info = byEx[ex.id] || { total: 0, sets: 0, best: 0 };
+      const btn = document.createElement('button');
+      btn.className = 'ex-row';
+      btn.innerHTML = `
+        <span class="ex-dot" style="background:${ex.color}"></span>
+        <span class="ex-info">
+          <span class="ex-name-line"><span class="ex-name">${escapeHtml(ex.name)}</span></span>
+          <span class="ex-meta" style="display:block">${info.sets ? `${info.sets}세트 · 최고 ${info.best}${ex.unit}` : '아직 기록 없음'}</span>
+        </span>
+        <span class="ex-val">
+          <span class="ex-val-num">${info.total.toLocaleString('ko-KR')}</span><span class="ex-val-unit">${ex.unit}</span>
+        </span>
+        <span class="ex-plus" aria-hidden="true"><svg class="glyph glyph-sm"><use href="#glyph-plus"></use></svg></span>
+      `;
+      btn.addEventListener('click', () => openLogSheet(ex.id));
+      listEl.appendChild(btn);
+    }
+
+    // Timeline list
+    const logEl = document.getElementById('logList');
+    document.getElementById('logListTitle').textContent = isToday ? '오늘의 기록' : '이날의 기록';
+    document.getElementById('logListCount').textContent = entries.length ? `${entries.length}건` : '';
+    logEl.innerHTML = '';
+    if (!entries.length) {
+      logEl.innerHTML = '<div class="empty-msg">위 운동을 눌러 첫 세트를 기록해 보세요.</div>';
+      return;
+    }
+    const sorted = [...entries].sort((a, b) => (b.ts || 0) - (a.ts || 0));
+    for (const item of sorted) {
+      const ex = getExById(item.exId);
+      const t = item.ts ? new Date(item.ts) : null;
+      const timeTxt = t ? `${pad2(t.getHours())}:${pad2(t.getMinutes())}` : '--:--';
+      const sets = item.sets || 1;
+      const row = document.createElement('div');
+      row.className = 'log-item';
+      const isConfirm = pendingDelLogId === item.id;
+      row.innerHTML = `
+        <span class="log-time">${timeTxt}</span>
+        <span class="ex-dot" style="background:${ex.color}"></span>
+        <div class="log-body">
+          <div class="log-main">${escapeHtml(ex.name)} · ${item.value}${ex.unit} × ${sets}세트</div>
+          ${item.note ? `<div class="log-note">${escapeHtml(item.note)}</div>` : ''}
+        </div>
+        <button class="log-del ${isConfirm ? 'confirm' : ''}" aria-label="${isConfirm ? '삭제 확인' : '기록 삭제'}">
+          ${isConfirm ? '삭제' : '<svg class="glyph glyph-sm" aria-hidden="true"><use href="#glyph-trash"></use></svg>'}
+        </button>
+      `;
+      row.querySelector('.log-del').addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        if (pendingDelLogId === item.id) {
+          const next = getDayEntries(selectedDate).filter(e => e.id !== item.id);
+          saveDayEntries(selectedDate, next);
+          pendingDelLogId = null;
+          renderRecord();
+          showToast('기록을 삭제했어요');
+        } else {
+          pendingDelLogId = item.id;
+          renderRecord();
+          setTimeout(() => {
+            if (pendingDelLogId === item.id) {
+              pendingDelLogId = null;
+              renderRecord();
+            }
+          }, 3000);
+        }
+      });
+      logEl.appendChild(row);
+    }
+  }
+
+  // Date nav buttons
+  document.getElementById('recPrev').addEventListener('click', () => {
+    selectedDate = toDateStr(addDays(parseDateStr(selectedDate), -1));
+    pendingDelLogId = null;
+    renderRecord();
+  });
+  document.getElementById('recNext').addEventListener('click', () => {
+    selectedDate = toDateStr(addDays(parseDateStr(selectedDate), 1));
+    pendingDelLogId = null;
+    renderRecord();
+  });
+  document.getElementById('recTodayBtn').addEventListener('click', () => {
+    selectedDate = toDateStr(new Date());
+    pendingDelLogId = null;
+    renderRecord();
+  });
+
+  // Hero share shortcuts
+  document.getElementById('heroToShareBtn').addEventListener('click', () => {
+    sharePeriod = 'day';
+    statAnchor = parseDateStr(selectedDate);
+    syncShareSegs();
+    switchTab('share');
+  });
+  document.getElementById('statToShareBtn').addEventListener('click', () => {
+    sharePeriod = statPeriod;
+    syncShareSegs();
+    switchTab('share');
+  });
+
+  // --- Log Set Sheet ---
+  function openLogSheet(exId) {
+    activeLogExId = exId;
+    const ex = getExById(exId);
+    document.getElementById('logSheetTitle').textContent = ex.name;
+    document.getElementById('logValueLabel').textContent = `1세트 ${ex.unit === '회' ? '횟수' : '시간'} (${ex.unit})`;
+    const inp = document.getElementById('logValueInput');
+    inp.value = ex.defVal || (ex.unit === '초' ? 60 : ex.unit === '분' ? 5 : 10);
+
+    // Quick chips
+    const presets = ex.unit === '초' ? [30, 45, 60, 90] : ex.unit === '분' ? [1, 3, 5, 10] : [5, 10, 15, 20];
+    const qc = document.getElementById('quickChips');
+    qc.innerHTML = '';
+    for (const p of presets) {
+      const b = document.createElement('button');
+      b.className = 'quick-chip';
+      b.textContent = `${p}${ex.unit}`;
+      b.addEventListener('click', () => { inp.value = p; });
+      qc.appendChild(b);
+    }
+
+    activeSets = 1;
+    document.querySelectorAll('#setCountSeg button').forEach(b => b.classList.toggle('active', Number(b.dataset.sets) === 1));
+    document.getElementById('logNoteInput').value = '';
+
+    // Delete custom exercise toggle
+    const delBtn = document.getElementById('deleteExBtn');
+    const delBox = document.getElementById('deleteExConfirm');
+    delBtn.style.display = ex.builtin ? 'none' : 'grid';
+    delBox.style.display = 'none';
+
+    document.getElementById('logSheet').classList.add('open');
+  }
+  function closeLogSheet() {
+    document.getElementById('logSheet').classList.remove('open');
+    activeLogExId = null;
+  }
+  document.getElementById('closeLogSheet').addEventListener('click', closeLogSheet);
+  document.getElementById('logSheet').addEventListener('click', (e) => {
+    if (e.target.id === 'logSheet') closeLogSheet();
+  });
+  document.getElementById('valMinusBtn').addEventListener('click', () => {
+    const inp = document.getElementById('logValueInput');
+    inp.value = Math.max(1, (parseInt(inp.value, 10) || 1) - 1);
+  });
+  document.getElementById('valPlusBtn').addEventListener('click', () => {
+    const inp = document.getElementById('logValueInput');
+    inp.value = (parseInt(inp.value, 10) || 0) + 1;
+  });
+  document.querySelectorAll('#setCountSeg button').forEach(b => b.addEventListener('click', () => {
+    activeSets = Number(b.dataset.sets);
+    document.querySelectorAll('#setCountSeg button').forEach(x => x.classList.toggle('active', x === b));
+  }));
+  document.getElementById('deleteExBtn').addEventListener('click', () => {
+    document.getElementById('deleteExConfirm').style.display = 'block';
+  });
+  document.getElementById('cancelDelEx').addEventListener('click', () => {
+    document.getElementById('deleteExConfirm').style.display = 'none';
+  });
+  document.getElementById('confirmDelEx').addEventListener('click', () => {
+    if (!activeLogExId) return;
+    exercises = exercises.filter(e => e.id !== activeLogExId);
+    saveCatalog();
+    if (statExFilter === activeLogExId) statExFilter = 'all';
+    closeLogSheet();
+    renderRecord();
+    showToast('운동을 목록에서 삭제했어요');
+  });
+  document.getElementById('saveLogBtn').addEventListener('click', () => {
+    if (!activeLogExId) return;
+    const val = Math.max(1, parseInt(document.getElementById('logValueInput').value, 10) || 0);
+    const note = document.getElementById('logNoteInput').value.trim();
+    const entries = getDayEntries(selectedDate);
+    entries.push({
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      exId: activeLogExId,
+      value: val,
+      sets: activeSets,
+      note,
+      ts: Date.now()
+    });
+    saveDayEntries(selectedDate, entries);
+    const ex = getExById(activeLogExId);
+    closeLogSheet();
+    renderRecord();
+    showToast(`${ex.name} ${val}${ex.unit} × ${activeSets}세트 저장!`);
+  });
+
+  // --- Add Custom Exercise Sheet ---
+  function renderColorPicks() {
+    const el = document.getElementById('newExColors');
+    el.innerHTML = '';
+    for (const c of PALETTE) {
+      const b = document.createElement('button');
+      b.className = 'color-pick' + (newExColor === c ? ' active' : '');
+      b.style.background = c;
+      b.setAttribute('aria-label', '색상 선택');
+      b.addEventListener('click', () => { newExColor = c; renderColorPicks(); });
+      el.appendChild(b);
+    }
+  }
+  document.getElementById('openAddExBtn').addEventListener('click', () => {
+    document.getElementById('newExName').value = '';
+    document.getElementById('addExError').style.display = 'none';
+    newExUnit = '회';
+    document.querySelectorAll('#newExUnitSeg button').forEach(b => b.classList.toggle('active', b.dataset.unit === '회'));
+    newExColor = PALETTE[exercises.length % PALETTE.length];
+    renderColorPicks();
+    document.getElementById('addExSheet').classList.add('open');
+  });
+  function closeAddEx() {
+    document.getElementById('addExSheet').classList.remove('open');
+  }
+  document.getElementById('closeAddEx').addEventListener('click', closeAddEx);
+  document.getElementById('addExSheet').addEventListener('click', (e) => {
+    if (e.target.id === 'addExSheet') closeAddEx();
+  });
+  document.querySelectorAll('#newExUnitSeg button').forEach(b => b.addEventListener('click', () => {
+    newExUnit = b.dataset.unit;
+    document.querySelectorAll('#newExUnitSeg button').forEach(x => x.classList.toggle('active', x === b));
+  }));
+  document.getElementById('saveNewExBtn').addEventListener('click', () => {
+    const name = document.getElementById('newExName').value.trim();
+    const errEl = document.getElementById('addExError');
+    if (!name) {
+      errEl.textContent = '운동 이름을 입력해 주세요.';
+      errEl.style.display = 'block';
+      return;
+    }
+    if (exercises.some(e => e.name === name)) {
+      errEl.textContent = '이미 목록에 있는 이름이에요.';
+      errEl.style.display = 'block';
+      return;
+    }
+    const id = 'c_' + Date.now().toString(36);
+    exercises.push({
+      id,
+      name,
+      unit: newExUnit,
+      color: newExColor,
+      builtin: false,
+      defVal: newExUnit === '초' ? 60 : newExUnit === '분' ? 5 : 10
+    });
+    saveCatalog();
+    closeAddEx();
+    renderRecord();
+    showToast(`${name} 추가했어요!`);
+  });
+
+  // --- Stats computation (reused by Share tab!) ---
+  function getPeriodRange(period, anchor) {
+    const y = anchor.getFullYear();
+    const m = anchor.getMonth();
+    const d = anchor.getDate();
+    if (period === 'day') {
+      const ds = toDateStr(anchor);
+      return { start: ds, end: ds, label: formatDateKo(ds), heroLabel: ds === toDateStr(new Date()) ? '오늘 합계' : `${m + 1}/${d} 합계` };
+    }
+    if (period === 'week') {
+      const s = startOfWeek(anchor);
+      const e = addDays(s, 6);
+      return {
+        start: toDateStr(s),
+        end: toDateStr(e),
+        label: `${s.getMonth() + 1}/${s.getDate()} ~ ${e.getMonth() + 1}/${e.getDate()}`,
+        heroLabel: '주간 합계'
+      };
+    }
+    if (period === 'month') {
+      const s = new Date(y, m, 1);
+      const e = new Date(y, m + 1, 0);
+      return { start: toDateStr(s), end: toDateStr(e), label: `${y}년 ${m + 1}월`, heroLabel: `${m + 1}월 합계` };
+    }
+    const s = new Date(y, 0, 1);
+    const e = new Date(y, 11, 31);
+    return { start: toDateStr(s), end: toDateStr(e), label: `${y}년`, heroLabel: `${y}년 합계` };
+  }
+
+  function collectStats(period, anchor, filterId) {
+    const range = getPeriodRange(period, anchor);
+    const allDates = getAllLogDates().filter(ds => ds >= range.start && ds <= range.end);
+    const byEx = {};
+    const byDate = {};
+    const byMonth = new Array(12).fill(0);
+    let totalReps = 0;
+    let totalSets = 0;
+    let totalFilteredVal = 0;
+    let bestSingle = 0;
+    const workoutDateSet = new Set();
+
+    for (const ds of allDates) {
+      const entries = getDayEntries(ds);
+      for (const e of entries) {
+        if (filterId && filterId !== 'all' && e.exId !== filterId) continue;
+        const ex = getExById(e.exId);
+        const sets = e.sets || 1;
+        const val = (e.value || 0) * sets;
+        workoutDateSet.add(ds);
+        totalSets += sets;
+        if (ex.unit === '회') totalReps += val;
+        if (filterId && filterId !== 'all') {
+          totalFilteredVal += val;
+          if ((e.value || 0) > bestSingle) bestSingle = e.value || 0;
+        } else {
+          if (ex.unit === '회' && (e.value || 0) > bestSingle) bestSingle = e.value || 0;
+        }
+        if (!byEx[e.exId]) byEx[e.exId] = { total: 0, sets: 0, days: new Set(), best: 0, ex };
+        byEx[e.exId].total += val;
+        byEx[e.exId].sets += sets;
+        byEx[e.exId].days.add(ds);
+        if ((e.value || 0) > byEx[e.exId].best) byEx[e.exId].best = e.value || 0;
+
+        const addToChart = (filterId && filterId !== 'all') ? val : (ex.unit === '회' ? val : 0);
+        byDate[ds] = (byDate[ds] || 0) + addToChart;
+        const mo = parseInt(ds.slice(5, 7), 10) - 1;
+        byMonth[mo] += addToChart;
+      }
+    }
+    return {
+      range,
+      byEx,
+      byDate,
+      byMonth,
+      totalReps,
+      totalFilteredVal,
+      totalSets,
+      workoutDays: workoutDateSet.size,
+      bestSingle
+    };
+  }
+
+  // --- Stats tab rendering ---
+  function renderStats() {
+    // Filter chips
+    const chipsEl = document.getElementById('statExChips');
+    chipsEl.innerHTML = '';
+    const allChip = document.createElement('button');
+    allChip.className = 'chip' + (statExFilter === 'all' ? ' active' : '');
+    allChip.textContent = '전체';
+    allChip.addEventListener('click', () => { statExFilter = 'all'; renderStats(); });
+    chipsEl.appendChild(allChip);
+    for (const ex of exercises) {
+      const c = document.createElement('button');
+      c.className = 'chip' + (statExFilter === ex.id ? ' active' : '');
+      c.innerHTML = `<span class="ex-dot" style="background:${ex.color};width:8px;height:8px"></span>${escapeHtml(ex.name)}`;
+      c.addEventListener('click', () => { statExFilter = ex.id; renderStats(); });
+      chipsEl.appendChild(c);
+    }
+
+    const st = collectStats(statPeriod, statAnchor, statExFilter);
+    document.getElementById('statPeriodBtn').textContent = st.range.label;
+    const activeEx = statExFilter === 'all' ? null : getExById(statExFilter);
+    document.getElementById('statHeroLabel').textContent = activeEx ? `${activeEx.name} · ${st.range.heroLabel}` : st.range.heroLabel;
+    document.getElementById('statHeroVal').textContent = (activeEx ? st.totalFilteredVal : st.totalReps).toLocaleString('ko-KR');
+    document.getElementById('statHeroUnit').textContent = activeEx ? activeEx.unit : '회';
+    document.getElementById('statWorkoutDays').textContent = `${st.workoutDays}일`;
+    document.getElementById('statTotalSets').textContent = `${st.totalSets}세트`;
+    document.getElementById('statBestVal').textContent = st.bestSingle ? `${st.bestSingle}${activeEx ? activeEx.unit : '회'}` : '-';
+    document.getElementById('statBestLbl').textContent = activeEx ? '최고 1세트' : '단일 최고(회)';
+
+    drawStatChart(st, activeEx);
+
+    // Breakdown list
+    const bdEl = document.getElementById('statBreakdown');
+    bdEl.innerHTML = '';
+    const rows = Object.values(st.byEx).sort((a, b) => b.total - a.total);
+    document.getElementById('breakdownSub').textContent = rows.length ? `${rows.length}종목` : '';
+    if (!rows.length) {
+      bdEl.innerHTML = '<div class="empty-msg">이 기간에는 아직 기록이 없어요.</div>';
+      return;
+    }
+    const maxVal = Math.max(1, ...rows.map(r => r.ex.unit === '회' ? r.total : 0));
+    for (const r of rows) {
+      const pct = r.ex.unit === '회' ? Math.round((r.total / maxVal) * 100) : 100;
+      const div = document.createElement('div');
+      div.className = 'stat-row';
+      div.innerHTML = `
+        <div class="stat-row-top">
+          <span class="stat-row-name">
+            <span class="ex-dot" style="background:${r.ex.color}"></span>
+            ${escapeHtml(r.ex.name)}
+          </span>
+          <span class="stat-row-val">${r.total.toLocaleString('ko-KR')}${r.ex.unit}</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${r.ex.color}"></div></div>
+        <div class="stat-row-sub">${r.days.size}일 · ${r.sets}세트 · 최고 ${r.best}${r.ex.unit}</div>
+      `;
+      bdEl.appendChild(div);
+    }
+  }
+
+  function drawStatChart(st, activeEx) {
+    const canvas = document.getElementById('statChart');
+    const wrap = canvas.parentElement;
+    const w = wrap.clientWidth || 320;
+    const h = wrap.clientHeight || 220;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+    const ctx = canvas.getContext('2d');
+    ctx.scale(dpr, dpr);
+    ctx.clearRect(0, 0, w, h);
+
+    const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const textQuiet = isDark ? '#9BA1AE' : '#656B75';
+    const gridColor = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)';
+    const barDefault = activeEx ? activeEx.color : (isDark ? '#60A5FA' : '#2563EB');
+
+    let labels = [];
+    let values = [];
+    let colors = [];
+    if (statPeriod === 'day') {
+      document.getElementById('chartTitle').textContent = '종목별 분포';
+      document.getElementById('chartSub').textContent = st.range.label;
+      const list = Object.values(st.byEx).sort((a, b) => b.total - a.total);
+      labels = list.map(r => r.ex.name);
+      values = list.map(r => r.total);
+      colors = list.map(r => r.ex.color);
+    } else if (statPeriod === 'week') {
+      document.getElementById('chartTitle').textContent = '요일별 기록';
+      document.getElementById('chartSub').textContent = activeEx ? `${activeEx.name} (${activeEx.unit})` : '회 기준';
+      const s = startOfWeek(statAnchor);
+      for (let i = 0; i < 7; i++) {
+        const d = addDays(s, i);
+        labels.push(DOW[d.getDay()]);
+        values.push(st.byDate[toDateStr(d)] || 0);
+        colors.push(barDefault);
+      }
+    } else if (statPeriod === 'month') {
+      document.getElementById('chartTitle').textContent = '일별 기록';
+      document.getElementById('chartSub').textContent = `${statAnchor.getMonth() + 1}월 · ${activeEx ? activeEx.unit : '회 기준'}`;
+      const days = new Date(statAnchor.getFullYear(), statAnchor.getMonth() + 1, 0).getDate();
+      for (let i = 1; i <= days; i++) {
+        const ds = `${statAnchor.getFullYear()}-${pad2(statAnchor.getMonth() + 1)}-${pad2(i)}`;
+        labels.push(i === 1 || i % 5 === 0 || i === days ? String(i) : '');
+        values.push(st.byDate[ds] || 0);
+        colors.push(barDefault);
+      }
+    } else {
+      document.getElementById('chartTitle').textContent = '월별 기록';
+      document.getElementById('chartSub').textContent = `${statAnchor.getFullYear()}년 · ${activeEx ? activeEx.unit : '회 기준'}`;
+      for (let i = 0; i < 12; i++) {
+        labels.push(`${i + 1}`);
+        values.push(st.byMonth[i] || 0);
+        colors.push(barDefault);
+      }
+    }
+
+    if (!values.length || Math.max(...values) === 0) {
+      ctx.fillStyle = textQuiet;
+      ctx.font = '500 13px Pretendard, system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('표시할 데이터가 아직 없어요', w / 2, h / 2);
+      return;
+    }
+
+    const padL = 8, padR = 8, padT = 22, padB = 28;
+    const cw = w - padL - padR;
+    const ch = h - padT - padB;
+    const maxV = Math.max(...values, 1);
+
+    // Subtle baseline & midpoint
+    ctx.strokeStyle = gridColor;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(padL, padT + ch);
+    ctx.lineTo(w - padR, padT + ch);
+    ctx.moveTo(padL, padT + ch * 0.5);
+    ctx.lineTo(w - padR, padT + ch * 0.5);
+    ctx.stroke();
+
+    const n = values.length;
+    const slot = cw / n;
+    const bw = Math.max(4, Math.min(28, slot * (n > 20 ? 0.68 : 0.56)));
+
+    for (let i = 0; i < n; i++) {
+      const v = values[i];
+      const bh = v > 0 ? Math.max(4, (v / maxV) * ch) : 2;
+      const x = padL + i * slot + (slot - bw) / 2;
+      const y = padT + ch - bh;
+      ctx.fillStyle = v > 0 ? colors[i] : gridColor;
+      roundRect(ctx, x, y, bw, bh, Math.min(6, bw / 2));
+      ctx.fill();
+
+      if (v > 0 && n <= 12) {
+        ctx.fillStyle = textQuiet;
+        ctx.font = '600 11px Pretendard, system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(String(v), padL + i * slot + slot / 2, y - 6);
+      }
+      if (labels[i]) {
+        ctx.fillStyle = textQuiet;
+        ctx.font = '500 11px Pretendard, system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(labels[i], padL + i * slot + slot / 2, h - 8);
+      }
+    }
+  }
+
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h);
+    ctx.lineTo(x, y + h);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+
+  document.querySelectorAll('[data-period]').forEach(b => b.addEventListener('click', () => {
+    statPeriod = b.dataset.period;
+    document.querySelectorAll('[data-period]').forEach(x => x.classList.toggle('active', x === b));
+    renderStats();
+  }));
+  document.getElementById('statPrev').addEventListener('click', () => stepStatAnchor(-1));
+  document.getElementById('statNext').addEventListener('click', () => stepStatAnchor(1));
+  document.getElementById('statPeriodBtn').addEventListener('click', () => { statAnchor = new Date(); renderStats(); });
+  function stepStatAnchor(dir) {
+    if (statPeriod === 'day') statAnchor = addDays(statAnchor, dir);
+    else if (statPeriod === 'week') statAnchor = addDays(statAnchor, dir * 7);
+    else if (statPeriod === 'month') statAnchor = new Date(statAnchor.getFullYear(), statAnchor.getMonth() + dir, 1);
+    else statAnchor = new Date(statAnchor.getFullYear() + dir, 0, 1);
+    renderStats();
+  }
+
+  // --- Share Studio ---
+  function syncShareSegs() {
+    document.querySelectorAll('#ratioSeg button').forEach(b => b.classList.toggle('active', b.dataset.ratio === shareRatio));
+    document.querySelectorAll('#sharePeriodSeg button').forEach(b => b.classList.toggle('active', b.dataset.speriod === sharePeriod));
+    document.querySelectorAll('#bgSwatches button').forEach(b => b.classList.toggle('active', b.dataset.bg === shareBg));
+    document.querySelectorAll('#layoutSeg button').forEach(b => b.classList.toggle('active', b.dataset.layout === shareLayout));
+    document.getElementById('dimWrap').style.display = shareBg === 'photo' && sharePhotoImg ? 'block' : 'none';
+    document.getElementById('clearPhotoBtn').style.display = sharePhotoImg ? 'inline-flex' : 'none';
+    document.getElementById('previewBox').classList.toggle('checker', shareBg === 'transparent');
+  }
+
+  document.querySelectorAll('#ratioSeg button').forEach(b => b.addEventListener('click', () => {
+    shareRatio = b.dataset.ratio; syncShareSegs(); renderSharePreview();
+  }));
+  document.querySelectorAll('#sharePeriodSeg button').forEach(b => b.addEventListener('click', () => {
+    sharePeriod = b.dataset.speriod; syncShareSegs(); renderSharePreview();
+  }));
+  document.querySelectorAll('#bgSwatches button').forEach(b => b.addEventListener('click', () => {
+    if (b.dataset.bg === 'photo' && !sharePhotoImg) {
+      document.getElementById('photoInput').click();
+      return;
+    }
+    shareBg = b.dataset.bg;
+    syncShareSegs();
+    renderSharePreview();
+  }));
+  document.querySelectorAll('#layoutSeg button').forEach(b => b.addEventListener('click', () => {
+    shareLayout = b.dataset.layout; syncShareSegs(); renderSharePreview();
+  }));
+  document.getElementById('pickPhotoBtn').addEventListener('click', () => document.getElementById('photoInput').click());
+  document.getElementById('photoInput').addEventListener('change', (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        sharePhotoImg = img;
+        shareBg = 'photo';
+        syncShareSegs();
+        renderSharePreview();
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+  document.getElementById('clearPhotoBtn').addEventListener('click', () => {
+    sharePhotoImg = null;
+    document.getElementById('photoInput').value = '';
+    if (shareBg === 'photo') shareBg = 'dark';
+    syncShareSegs();
+    renderSharePreview();
+  });
+  document.getElementById('dimRange').addEventListener('input', (e) => {
+    shareDim = Number(e.target.value);
+    document.getElementById('dimVal').textContent = String(shareDim);
+    renderSharePreview();
+  });
+  const tagInp = document.getElementById('shareTagInput');
+  tagInp.value = shareTag;
+  tagInp.addEventListener('input', () => {
+    shareTag = tagInp.value;
+    sessionStorage.setItem('bw_share_tag', shareTag);
+    renderSharePreview();
+  });
+
+  function renderSharePreview() {
+    const canvas = document.getElementById('shareCanvas');
+    const W = 1080;
+    const H = shareRatio === 'story' ? 1920 : 1350;
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, W, H);
+
+    // Background
+    if (shareBg === 'dark') {
+      const g = ctx.createLinearGradient(0, 0, W, H);
+      g.addColorStop(0, '#0D1017');
+      g.addColorStop(1, '#1B2232');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, W, H);
+    } else if (shareBg === 'ocean') {
+      const g = ctx.createLinearGradient(0, 0, W, H);
+      g.addColorStop(0, '#0C1A35');
+      g.addColorStop(0.55, '#17376E');
+      g.addColorStop(1, '#0D213B');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, W, H);
+    } else if (shareBg === 'photo' && sharePhotoImg) {
+      drawCoverImage(ctx, sharePhotoImg, W, H);
+      if (shareDim > 0) {
+        ctx.fillStyle = `rgba(0,0,0,${shareDim / 100})`;
+        ctx.fillRect(0, 0, W, H);
+      }
+    }
+    // subtle bottom vignette when photo
+    if (shareBg === 'photo' && sharePhotoImg && shareLayout === 'bottom') {
+      const vig = ctx.createLinearGradient(0, H * 0.45, 0, H);
+      vig.addColorStop(0, 'rgba(0,0,0,0)');
+      vig.addColorStop(1, 'rgba(0,0,0,0.68)');
+      ctx.fillStyle = vig;
+      ctx.fillRect(0, H * 0.45, W, H * 0.55);
+    }
+
+    const st = collectStats(sharePeriod, statAnchor, 'all');
+    const items = Object.values(st.byEx).sort((a, b) => b.total - a.total).slice(0, 6);
+    const padX = 84;
+    const periodTitle = sharePeriod === 'day' ? 'TODAY' : sharePeriod === 'week' ? 'WEEKLY' : sharePeriod === 'month' ? 'MONTHLY' : 'YEARLY';
+    const white = '#FFFFFF';
+    const soft = 'rgba(255,255,255,0.78)';
+    const lineCol = 'rgba(255,255,255,0.22)';
+
+    if (shareLayout === 'bottom') {
+      const yBase = H - (shareRatio === 'story' ? 190 : 110);
+      // Tag
+      if (shareTag) {
+        ctx.fillStyle = soft;
+        ctx.font = '600 32px Pretendard, system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(shareTag, padX, yBase);
+      }
+      // Divider
+      const itemStartY = yBase - (shareTag ? 90 : 30);
+      let cy = itemStartY;
+      for (let i = items.length - 1; i >= 0; i--) {
+        const it = items[i];
+        ctx.fillStyle = it.ex.color;
+        ctx.beginPath();
+        ctx.arc(padX + 10, cy - 12, 10, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = white;
+        ctx.font = '600 40px Pretendard, system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(it.ex.name, padX + 38, cy);
+
+        ctx.textAlign = 'right';
+        ctx.font = '800 42px Pretendard, system-ui, sans-serif';
+        ctx.fillText(`${it.total.toLocaleString('ko-KR')}${it.ex.unit}`, W - padX, cy);
+        cy -= 74;
+      }
+      if (!items.length) {
+        ctx.fillStyle = soft;
+        ctx.font = '600 38px Pretendard, system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText('기록된 운동이 아직 없어요', padX, cy);
+        cy -= 74;
+      }
+
+      // Big headline
+      cy -= 26;
+      ctx.strokeStyle = lineCol;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(padX, cy);
+      ctx.lineTo(W - padX, cy);
+      ctx.stroke();
+
+      cy -= 52;
+      ctx.fillStyle = white;
+      ctx.font = '800 120px Pretendard, system-ui, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(st.totalReps.toLocaleString('ko-KR'), padX, cy);
+      const numW = ctx.measureText(st.totalReps.toLocaleString('ko-KR')).width;
+      ctx.fillStyle = soft;
+      ctx.font = '700 48px Pretendard, system-ui, sans-serif';
+      ctx.fillText('회', padX + numW + 14, cy - 8);
+
+      cy -= 120;
+      ctx.fillStyle = soft;
+      ctx.font = '700 34px Pretendard, system-ui, sans-serif';
+      ctx.fillText(`${periodTitle} · ${st.range.label}`, padX, cy);
+    } else if (shareLayout === 'center') {
+      const midY = H / 2;
+      ctx.textAlign = 'center';
+      ctx.fillStyle = soft;
+      ctx.font = '700 34px Pretendard, system-ui, sans-serif';
+      ctx.fillText(`${periodTitle} · ${st.range.label}`, W / 2, midY - 220);
+
+      ctx.fillStyle = white;
+      ctx.font = '800 180px Pretendard, system-ui, sans-serif';
+      ctx.fillText(st.totalReps.toLocaleString('ko-KR'), W / 2, midY - 50);
+
+      ctx.fillStyle = soft;
+      ctx.font = '700 42px Pretendard, system-ui, sans-serif';
+      ctx.fillText(`TOTAL REPS · ${st.totalSets}세트 · ${st.workoutDays}일`, W / 2, midY + 26);
+
+      // Compact list
+      let cy = midY + 130;
+      for (const it of items.slice(0, 4)) {
+        ctx.fillStyle = white;
+        ctx.font = '700 42px Pretendard, system-ui, sans-serif';
+        ctx.fillText(`${it.ex.name}  ${it.total.toLocaleString('ko-KR')}${it.ex.unit}`, W / 2, cy);
+        cy += 68;
+      }
+      if (shareTag) {
+        ctx.fillStyle = soft;
+        ctx.font = '600 32px Pretendard, system-ui, sans-serif';
+        ctx.fillText(shareTag, W / 2, H - 140);
+      }
+    } else {
+      // minimal left-aligned
+      const startY = shareRatio === 'story' ? 240 : 140;
+      ctx.textAlign = 'left';
+      ctx.fillStyle = soft;
+      ctx.font = '700 30px Pretendard, system-ui, sans-serif';
+      ctx.fillText(st.range.label, padX, startY);
+
+      ctx.fillStyle = white;
+      ctx.font = '800 100px Pretendard, system-ui, sans-serif';
+      ctx.fillText(`${st.totalReps.toLocaleString('ko-KR')} 회`, padX, startY + 115);
+
+      ctx.fillStyle = soft;
+      ctx.font = '600 34px Pretendard, system-ui, sans-serif';
+      ctx.fillText(`${st.totalSets}세트 · 운동일 ${st.workoutDays}일`, padX, startY + 178);
+
+      let cy = startY + 270;
+      for (const it of items) {
+        ctx.fillStyle = white;
+        ctx.font = '600 38px Pretendard, system-ui, sans-serif';
+        ctx.fillText(`${it.ex.name}  ${it.total.toLocaleString('ko-KR')}${it.ex.unit}`, padX, cy);
+        cy += 62;
+      }
+      if (shareTag) {
+        ctx.fillStyle = soft;
+        ctx.font = '600 30px Pretendard, system-ui, sans-serif';
+        ctx.fillText(shareTag, padX, H - 130);
+      }
+    }
+
+    // Prepare downloadable blob URL
+    canvas.toBlob((blob) => {
+      if (!blob) return;
+      if (lastShareBlobUrl) URL.revokeObjectURL(lastShareBlobUrl);
+      lastShareBlobUrl = URL.createObjectURL(blob);
+      const dl = document.getElementById('downloadLink');
+      dl.href = lastShareBlobUrl;
+      dl.download = `workout-${sharePeriod}-${toDateStr(statAnchor)}.png`;
+    }, 'image/png');
+  }
+
+  function drawCoverImage(ctx, img, W, H) {
+    const ir = img.width / img.height;
+    const cr = W / H;
+    let sw = img.width, sh = img.height, sx = 0, sy = 0;
+    if (ir > cr) {
+      sw = img.height * cr;
+      sx = (img.width - sw) / 2;
+    } else {
+      sh = img.width / cr;
+      sy = (img.height - sh) / 2;
+    }
+    ctx.drawImage(img, sx, sy, sw, sh, 0, 0, W, H);
+  }
+
+  document.getElementById('shareDirectBtn').addEventListener('click', () => {
+    const canvas = document.getElementById('shareCanvas');
+    canvas.toBlob(async (blob) => {
+      if (!blob) return;
+      const fname = `workout-${sharePeriod}-${toDateStr(statAnchor)}.png`;
+      try {
+        const file = new File([blob], fname, { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file], title: '맨몸운동 기록' });
+          return;
+        }
+      } catch (_) {
+        // fallback to download link click
+      }
+      const dl = document.getElementById('downloadLink');
+      dl.click();
+      showToast('이미지를 저장했어요! 인스타에서 열어보세요');
+    }, 'image/png');
+  });
+
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, ch => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[ch]));
+  }
+
+  // Re-render chart on resize / theme change
+  window.addEventListener('resize', () => {
+    if (document.getElementById('view-stats').classList.contains('active')) renderStats();
+  });
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+    if (document.getElementById('view-stats').classList.contains('active')) renderStats();
+  });
+
+  // Boot
+  renderRecord();
+  syncShareSegs();
+  const savedTab = sessionStorage.getItem('bw_tab');
+  if (savedTab === 'stats' || savedTab === 'share') switchTab(savedTab);
+})();
+</script>
+<script>
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
