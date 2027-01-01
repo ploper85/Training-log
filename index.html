@@ -1238,6 +1238,42 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   line-height: 1.45;
   margin: 0;
 }
+
+/* Backup / restore (v7) */
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.backup-btn {
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  flex: none;
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--text);
+  display: grid;
+  place-items: center;
+}
+.backup-btn:active { background: var(--fill); }
+.backup-textarea {
+  min-height: 96px;
+  padding: 12px 14px;
+  font-size: 13px;
+  line-height: 1.45;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  resize: vertical;
+  display: block;
+}
+.backup-error {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--danger);
+  display: none;
+}
 </style>
 </head>
 <body>
@@ -1253,6 +1289,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   <symbol id="glyph-camera" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></symbol>
   <symbol id="glyph-dumbbell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6.5 6.5 11 11"/><path d="m21 21-1-1"/><path d="m3 3 1 1"/><path d="m18 22 4-4"/><path d="m2 6 4-4"/><path d="m3 10 7-7"/><path d="m14 21 7-7"/></symbol>
   <symbol id="glyph-chart-bar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></symbol>
+  <symbol id="glyph-database" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></symbol>
 </svg>
 <div class="app">
 
@@ -1260,10 +1297,15 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   <section id="view-record" class="view active" aria-label="기록">
     <div class="topbar">
       <h1 class="page-title">운동기록</h1>
-      <div class="date-nav">
-        <button id="recPrev" aria-label="이전 날짜"><svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-left"></use></svg></button>
-        <button id="recTodayBtn" class="date-label" aria-label="오늘로 이동"></button>
-        <button id="recNext" aria-label="다음 날짜"><svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg></button>
+      <div class="topbar-right">
+        <div class="date-nav">
+          <button id="recPrev" aria-label="이전 날짜"><svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-left"></use></svg></button>
+          <button id="recTodayBtn" class="date-label" aria-label="오늘로 이동"></button>
+          <button id="recNext" aria-label="다음 날짜"><svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg></button>
+        </div>
+        <button id="openBackupBtn" class="backup-btn" aria-label="백업 / 불러오기" title="백업 / 불러오기">
+          <svg class="glyph" aria-hidden="true"><use href="#glyph-database"></use></svg>
+        </button>
       </div>
     </div>
 
@@ -1626,6 +1668,47 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   </div>
 </div>
 
+<!-- Backup / Restore Sheet (v7) -->
+<div id="backupSheet" class="sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="backupTitle">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 id="backupTitle" class="sheet-title">백업 / 불러오기</h2>
+      <button id="closeBackup" class="icon-btn" aria-label="닫기">
+        <svg class="glyph glyph-sm" aria-hidden="true"><use href="#glyph-x"></use></svg>
+      </button>
+    </div>
+
+    <p class="inline-hint" id="backupSummary">이 기기에 저장된 기록</p>
+
+    <div>
+      <span class="field-label">내보내기</span>
+      <div class="share-actions">
+        <button id="exportBackupBtn" class="btn-primary">
+          <svg class="glyph glyph-sm" aria-hidden="true"><use href="#glyph-download"></use></svg>
+          JSON 파일 저장
+        </button>
+        <button id="copyBackupBtn" class="btn-secondary">복사하기</button>
+      </div>
+    </div>
+
+    <div>
+      <span class="field-label">불러오기 · JSON 파일</span>
+      <input id="backupFileInput" class="hidden-file" type="file" accept=".json,application/json" aria-label="백업 JSON 파일 선택">
+      <button id="pickBackupFileBtn" class="btn-secondary">JSON 파일 선택</button>
+    </div>
+
+    <div>
+      <label class="field-label" for="backupPasteInput">불러오기 · 텍스트 붙여넣기</label>
+      <textarea id="backupPasteInput" class="field-input backup-textarea" rows="4" spellcheck="false" autocomplete="off" placeholder='백업 JSON을 여기에 붙여넣으세요'></textarea>
+      <div style="height:8px"></div>
+      <button id="pasteImportBtn" class="btn-primary">가져오기</button>
+    </div>
+
+    <p id="backupError" class="backup-error" role="alert"></p>
+    <p class="inline-hint">기존 기록은 그대로 두고 새 기록만 더해요. 같은 기록은 id가 같으면 중복으로 넣지 않아요.</p>
+  </div>
+</div>
+
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -1835,12 +1918,12 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 
   // --- Toast ---
   let toastTimer = null;
-  function showToast(msg) {
+  function showToast(msg, ms) {
     const el = document.getElementById('toast');
     el.textContent = msg;
     el.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.remove('show'), 1900);
+    toastTimer = setTimeout(() => el.classList.remove('show'), ms || 1900);
   }
 
   // --- Tab switching ---
@@ -2327,6 +2410,273 @@ button:focus-visible, input:focus-visible, select:focus-visible {
     closeAddEx();
     renderRecord();
     showToast(`${name} 추가했어요!`);
+  });
+
+  // --- Backup / restore (v7) ---
+  // Export every saved value as a JSON file, and merge a backup back in.
+  // Merge only: an existing record is never overwritten or removed.
+  function renderAll() {
+    exercises = loadCatalog();
+    renderRecord();
+    const active = document.querySelector('.view.active');
+    if (active && active.id === 'view-stats') renderStats();
+    if (active && active.id === 'view-share') renderSharePreview();
+  }
+  function collectBackupData() {
+    const data = {};
+    data.ex_catalog = exercises.map(x => ({ ...x }));
+    for (const ds of getAllLogDates()) {
+      try {
+        const raw = localStorage.getItem('log_' + ds);
+        if (!raw) continue;
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.entries) && parsed.entries.length) data['log_' + ds] = parsed;
+      } catch (_) {}
+    }
+    // Legacy "session_YYYY-MM-DD" keys are kept too so nothing saved is ever dropped.
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k || !k.startsWith('session_')) continue;
+      try { data[k] = JSON.parse(localStorage.getItem(k) || 'null'); } catch (_) {}
+    }
+    return { app: 'bodyweight-log', version: 1, exportedAt: new Date().toISOString(), data };
+  }
+  function backupCounts() {
+    let days = 0, entries = 0;
+    for (const ds of getAllLogDates()) {
+      const list = getDayEntries(ds);
+      if (list.length) { days++; entries += list.length; }
+    }
+    return { days, entries };
+  }
+  function updateBackupSummary() {
+    const el = document.getElementById('backupSummary');
+    if (!el) return;
+    const c = backupCounts();
+    el.textContent = c.entries
+      ? `이 기기에 저장된 기록 ${c.days}일 · ${c.entries}개`
+      : '이 기기에 저장된 기록이 아직 없어요';
+  }
+  function parseBackupValue(v) {
+    return typeof v === 'string' ? JSON.parse(v) : v;
+  }
+  function entriesFromLogValue(v) {
+    if (Array.isArray(v)) return v;
+    if (v && Array.isArray(v.entries)) return v.entries;
+    return null;
+  }
+  function showBackupError(msg) {
+    const errEl = document.getElementById('backupError');
+    errEl.textContent = msg;
+    errEl.style.display = 'block';
+  }
+  function clearBackupError() {
+    const errEl = document.getElementById('backupError');
+    errEl.textContent = '';
+    errEl.style.display = 'none';
+  }
+  function importBackupText(text) {
+    clearBackupError();
+    const fail = (msg) => { showBackupError(msg); showToast(msg, 3000); return false; };
+    let obj;
+    try {
+      obj = JSON.parse(String(text == null ? '' : text).trim());
+    } catch (_) {
+      return fail('백업 JSON을 읽을 수 없어요. 내용을 확인해 주세요.');
+    }
+    if (!obj || typeof obj !== 'object' || Array.isArray(obj)) {
+      return fail('백업 파일 형식이 아니에요.');
+    }
+    // Accept: our export ({ data: {...} }), the raw saved-values map, or a state dump ({ data: { values: {...} } }).
+    let payload = obj;
+    if (obj.data && typeof obj.data === 'object' && !Array.isArray(obj.data)) {
+      if (obj.data.values && typeof obj.data.values === 'object' && !Array.isArray(obj.data.values)) payload = obj.data.values;
+      else payload = obj.data;
+    } else if (obj.values && typeof obj.values === 'object' && !Array.isArray(obj.values)) {
+      payload = obj.values;
+    }
+
+    let addedEntries = 0, skippedEntries = 0, addedEx = 0, addedSessions = 0, recognized = 0;
+    const logPatches = [], sessionPatches = [];
+    let catalogIn = null;
+
+    for (const key of Object.keys(payload)) {
+      if (key === 'ex_catalog') {
+        let arr;
+        try { arr = parseBackupValue(payload[key]); } catch (_) { continue; }
+        if (Array.isArray(arr)) { recognized++; catalogIn = arr; }
+      } else if (/^log_\d{4}-\d{2}-\d{2}$/.test(key)) {
+        let list = null;
+        try { list = entriesFromLogValue(parseBackupValue(payload[key])); } catch (_) { list = null; }
+        if (!list) continue;
+        recognized++;
+        logPatches.push({ dateStr: key.slice(4), incoming: list });
+      } else if (/^session_\d{4}-\d{2}-\d{2}$/.test(key)) {
+        let arr = null;
+        try { arr = parseBackupValue(payload[key]); } catch (_) { arr = null; }
+        if (Array.isArray(arr)) { recognized++; sessionPatches.push({ key, incoming: arr }); }
+      }
+    }
+    if (!recognized) return fail('백업 파일에서 운동 기록을 찾지 못했어요.');
+
+    // 1) log_YYYY-MM-DD: add entries whose id is not saved on that date yet, then sort by time/ts.
+    for (const { dateStr, incoming } of logPatches) {
+      const existing = getDayEntries(dateStr);
+      const seen = new Set(existing.map(e => String(e && e.id)));
+      const merged = existing.slice();
+      for (const e of incoming) {
+        if (!e || typeof e !== 'object' || e.id == null) { skippedEntries++; continue; }
+        const id = String(e.id);
+        if (seen.has(id)) { skippedEntries++; continue; }
+        seen.add(id);
+        merged.push(e);
+        addedEntries++;
+      }
+      if (merged.length > existing.length) {
+        merged.sort((a, b) => (entryTimeMin(a) - entryTimeMin(b)) || ((a.ts || 0) - (b.ts || 0)));
+        saveDayEntries(dateStr, merged);
+      }
+    }
+
+    // 2) ex_catalog: keep every existing exercise, add only the ids that are missing.
+    if (catalogIn) {
+      const cur = loadCatalog();
+      const seenEx = new Set(cur.map(e => e && e.id));
+      let changed = false;
+      for (const ex of catalogIn) {
+        if (!ex || typeof ex !== 'object' || ex.id == null || !ex.name) continue;
+        if (seenEx.has(ex.id)) continue;
+        seenEx.add(ex.id);
+        cur.push(ex);
+        addedEx++;
+        changed = true;
+      }
+      if (changed) { exercises = cur; saveCatalog(); }
+    }
+
+    // 3) legacy session_YYYY-MM-DD arrays: add missing ids only.
+    for (const { key, incoming } of sessionPatches) {
+      let existing = [];
+      try {
+        const raw = localStorage.getItem(key);
+        const parsed = raw ? JSON.parse(raw) : [];
+        if (Array.isArray(parsed)) existing = parsed;
+      } catch (_) {}
+      const seenS = new Set(existing.map(s => String(s && s.id)));
+      let changed = false;
+      for (const s of incoming) {
+        if (!s || typeof s !== 'object') continue;
+        const sid = s.id == null ? '' : String(s.id);
+        if (sid && seenS.has(sid)) continue;
+        if (sid) seenS.add(sid);
+        existing.push(s);
+        addedSessions++;
+        changed = true;
+      }
+      if (changed) localStorage.setItem(key, JSON.stringify(existing));
+    }
+
+    renderAll();
+    updateBackupSummary();
+    closeBackupSheet();
+    let msg;
+    if (addedEntries > 0) {
+      msg = `${addedEntries}개 기록을 가져왔어요 · 중복 ${skippedEntries}건 건너뜀`;
+      if (addedEx > 0) msg += ` · 운동 ${addedEx}개 추가`;
+    } else {
+      msg = `0건 추가 · 중복 ${skippedEntries}건 건너뜀`;
+    }
+    showToast(msg, 3200);
+    return true;
+  }
+  function openBackupSheet() {
+    clearBackupError();
+    document.getElementById('backupPasteInput').value = '';
+    document.getElementById('backupFileInput').value = '';
+    updateBackupSummary();
+    document.getElementById('backupSheet').classList.add('open');
+    const sheetEl = document.querySelector('#backupSheet .sheet');
+    if (sheetEl) sheetEl.scrollTop = 0;
+  }
+  function closeBackupSheet() {
+    document.getElementById('backupSheet').classList.remove('open');
+  }
+  document.getElementById('openBackupBtn').addEventListener('click', openBackupSheet);
+  document.getElementById('closeBackup').addEventListener('click', closeBackupSheet);
+  document.getElementById('backupSheet').addEventListener('click', (e) => {
+    if (e.target.id === 'backupSheet') closeBackupSheet();
+  });
+  document.getElementById('exportBackupBtn').addEventListener('click', () => {
+    const json = JSON.stringify(collectBackupData(), null, 2);
+    const blob = new Blob([json], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `운동기록-백업-${toDateStr(new Date())}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    showToast('백업 파일을 저장했어요');
+  });
+  document.getElementById('copyBackupBtn').addEventListener('click', async () => {
+    const json = JSON.stringify(collectBackupData());
+    let ok = false;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(json);
+        ok = true;
+      }
+    } catch (_) { ok = false; }
+    if (!ok) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = json;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-1000px';
+        document.body.appendChild(ta);
+        ta.select();
+        ok = document.execCommand('copy');
+        ta.remove();
+      } catch (_) { ok = false; }
+    }
+    if (ok) {
+      showToast('백업 내용을 복사했어요');
+    } else {
+      // Clipboard is unavailable in some webviews: show the text so it can be selected and copied by hand.
+      const pasteEl = document.getElementById('backupPasteInput');
+      pasteEl.value = json;
+      pasteEl.focus();
+      pasteEl.select();
+      showToast('아래 칸에 담았어요 · 길게 눌러 복사하세요', 3000);
+    }
+  });
+  document.getElementById('pickBackupFileBtn').addEventListener('click', () => {
+    document.getElementById('backupFileInput').click();
+  });
+  document.getElementById('backupFileInput').addEventListener('change', (ev) => {
+    const input = ev.target;
+    const file = input.files && input.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      input.value = '';
+      importBackupText(String(reader.result || ''));
+    };
+    reader.onerror = () => {
+      input.value = '';
+      showBackupError('파일을 읽지 못했어요. 다른 파일을 선택해 주세요.');
+    };
+    reader.readAsText(file, 'utf-8');
+  });
+  document.getElementById('pasteImportBtn').addEventListener('click', () => {
+    const text = document.getElementById('backupPasteInput').value.trim();
+    if (!text) {
+      showBackupError('붙여넣은 내용이 없어요. 백업 JSON을 붙여넣어 주세요.');
+      return;
+    }
+    importBackupText(text);
   });
 
   // --- Stats computation (reused by Share tab!) ---
@@ -3395,6 +3745,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   // Boot
   renderRecord();
   syncShareSegs();
+  updateBackupSummary();
   const savedTab = sessionStorage.getItem('bw_tab');
   if (savedTab === 'stats' || savedTab === 'share') switchTab(savedTab);
 })();
