@@ -648,6 +648,39 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 }
 .hero-session-lbl { color: rgb(255 255 255 / .72); font-weight: 600; flex-shrink: 0; }
 .hero-session-val { color: #FFFFFF; font-weight: 700; text-align: right; min-width: 0; }
+@media (max-width: 639px) {
+  #view-stats .hero { padding: 14px; gap: 8px; }
+  #view-stats .hero-figure.rest { font-size: 32px; }
+  #view-stats .hero-label { font-size: 12px; margin-bottom: 2px; }
+  #view-stats .hero-stats { gap: 6px; }
+  #view-stats .hero-stat { padding: 7px 10px; }
+  #view-stats .hero-stat-val { font-size: 16px; }
+  #view-stats .hero-stat-lbl { font-size: 11px; margin-top: 1px; }
+  #view-stats .hero-session { padding: 5px 10px; font-size: 11.5px; }
+  #view-stats .hero-breakdown.compact {
+    display: flex;
+    overflow-x: auto;
+    scrollbar-width: none;
+    gap: 5px;
+    margin: 0 -2px;
+    padding: 0 2px;
+  }
+  #view-stats .hero-breakdown.compact::-webkit-scrollbar { display: none; }
+  #view-stats .hero-breakdown.compact .hero-bd-row { flex: 0 0 auto; }
+  #view-stats .hero-breakdown.compact .hero-bd-name { font-size: 11.5px; }
+  #view-stats .hero-breakdown.compact .hero-bd-val {
+    font-size: 11.5px;
+    overflow: visible;
+    text-overflow: clip;
+  }
+  #view-stats .hero-breakdown.compact .hero-bd-w { font-size: 10.5px; }
+  .ex-charts { gap: 5px; }
+  .ex-chart-card { padding: 8px 10px 6px; }
+  .ex-chart-card .chart-wrap { height: 54px; margin-top: 0; }
+  .ex-chart-title { font-size: 13.5px; }
+  .ex-chart-total { font-size: 16px; }
+  .ex-chart-meta { font-size: 10.5px; }
+}
 
 /* Session time bar (record tab) */
 .session-card { padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
@@ -2395,7 +2428,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
     const el = document.getElementById(elId);
     el.innerHTML = '';
     el.classList.toggle('compact', !!compact);
-    el.style.display = rows.length ? (compact ? 'grid' : 'flex') : 'none';
+    el.style.display = rows.length ? '' : 'none';
     for (const r of rows) {
       const wTxt = exWeightTotalText(r);
       const row = document.createElement('div');
