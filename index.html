@@ -1943,7 +1943,9 @@ button:focus-visible, input:focus-visible, select:focus-visible {
     const st = collectStats(statPeriod, statAnchor, statExFilter);
     document.getElementById('statPeriodBtn').textContent = st.range.label;
     const activeEx = statExFilter === 'all' ? null : getExById(statExFilter);
-    document.getElementById('statHeroLabel').textContent = activeEx ? `${activeEx.name} · ${st.range.heroLabel} 총 휴식` : `${st.range.heroLabel} 총 휴식시간`;
+    document.getElementById('statHeroLabel').textContent = activeEx
+      ? `${activeEx.name} · ${st.range.heroLabel.replace('합계', '총 휴식')}`
+      : st.range.heroLabel.replace('합계', '총 휴식시간');
     document.getElementById('statTotalRest').textContent = formatRest(st.totalRest);
     document.getElementById('statWorkoutDays').textContent = `${st.workoutDays}일`;
     document.getElementById('statTotalSets').textContent = `${st.totalSets}세트`;
@@ -2017,7 +2019,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
       const days = new Date(statAnchor.getFullYear(), statAnchor.getMonth() + 1, 0).getDate();
       for (let i = 1; i <= days; i++) {
         const ds = `${statAnchor.getFullYear()}-${pad2(statAnchor.getMonth() + 1)}-${pad2(i)}`;
-        labels.push(i === 1 || i % 5 === 0 || i === days ? String(i) : '');
+        labels.push(i === 1 || i === days || (i % 5 === 0 && i <= days - 3) ? String(i) : '');
         values.push(r.byDate[ds] || 0);
       }
     } else {
@@ -2257,7 +2259,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
       }
 
       // Divider + total rest
-      cy -= 26;
+      cy -= 30;
       ctx.strokeStyle = lineCol;
       ctx.lineWidth = 2;
       ctx.beginPath();
@@ -2265,17 +2267,17 @@ button:focus-visible, input:focus-visible, select:focus-visible {
       ctx.lineTo(W - padX, cy);
       ctx.stroke();
 
-      cy -= 50;
+      cy -= 46;
       ctx.fillStyle = soft;
       ctx.font = '700 30px Pretendard, system-ui, sans-serif';
       ctx.textAlign = 'left';
       ctx.fillText('총 휴식시간', padX, cy);
 
-      cy -= 108;
+      cy -= 122;
       ctx.fillStyle = white;
       drawFitText(ctx, restText, padX, cy, W - padX * 2, 104, 800, 'left');
 
-      cy -= 78;
+      cy -= 126;
       ctx.fillStyle = soft;
       ctx.font = '700 34px Pretendard, system-ui, sans-serif';
       ctx.fillText(`${periodTitle} · ${st.range.label} · ${st.totalSets}세트`, padX, cy);
@@ -2314,11 +2316,11 @@ button:focus-visible, input:focus-visible, select:focus-visible {
       ctx.fillText('총 휴식시간', W / 2, lineY + 70);
 
       ctx.fillStyle = white;
-      drawFitText(ctx, restText, W / 2, lineY + 215, W - padX * 2, 140, 800, 'center');
+      drawFitText(ctx, restText, W / 2, lineY + 250, W - padX * 2, 140, 800, 'center');
 
       ctx.fillStyle = soft;
       ctx.font = '700 36px Pretendard, system-ui, sans-serif';
-      ctx.fillText(`${st.totalSets}세트 · 운동일 ${st.workoutDays}일`, W / 2, lineY + 295);
+      ctx.fillText(`${st.totalSets}세트 · 운동일 ${st.workoutDays}일`, W / 2, lineY + 330);
 
       if (shareTag) {
         ctx.fillStyle = soft;
@@ -2359,11 +2361,11 @@ button:focus-visible, input:focus-visible, select:focus-visible {
       ctx.font = '700 30px Pretendard, system-ui, sans-serif';
       ctx.fillText('총 휴식시간', padX, cy);
 
-      cy += 104;
+      cy += 144;
       ctx.fillStyle = white;
       drawFitText(ctx, restText, padX, cy, W - padX * 2, 100, 800, 'left');
 
-      cy += 74;
+      cy += 76;
       ctx.fillStyle = soft;
       ctx.font = '600 34px Pretendard, system-ui, sans-serif';
       ctx.fillText(`${st.totalSets}세트 · 운동일 ${st.workoutDays}일`, padX, cy);
