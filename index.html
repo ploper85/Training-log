@@ -2306,6 +2306,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
     for (const g of visibleGroups) {
       const wrap = document.createElement('div');
       wrap.className = 'log-group';
+      wrap.dataset.sessionId = g.session ? g.session.id : '';
       let title = '기타 기록';
       let openCls = '';
       if (g.session) {
@@ -2494,13 +2495,13 @@ button:focus-visible, input:focus-visible, select:focus-visible {
     if (startInp) startInp.addEventListener('change', () => {
       const v = padTimeOnHour(startInp.value);
       if (!v) { startInp.value = s.start || ''; return; }
-      applySessionPatch(s.id, { start: v });
+      applySessionPatch(s.id, { start: v }, true);
     });
     const endInp = el.querySelector('.sess-end');
     if (endInp) endInp.addEventListener('change', () => {
       const v = padTimeOnHour(endInp.value);
       if (!v) { endInp.value = s.end || ''; return; }
-      applySessionPatch(s.id, { end: v });
+      applySessionPatch(s.id, { end: v }, true);
     });
     const endBtn = el.querySelector('.session-end-btn');
     if (endBtn) endBtn.addEventListener('click', () => {
@@ -2525,10 +2526,41 @@ button:focus-visible, input:focus-visible, select:focus-visible {
     el.querySelector('.session-del').addEventListener('click', () => deleteSessionById(s.id));
     return el;
   }
-  function applySessionPatch(id, patch) {
+  function applySessionPatch(id, patch, soft) {
     const list = getSessions(selectedDate).map(s => (s.id === id ? { ...s, ...patch } : s));
     saveSessions(selectedDate, list);
-    renderRecord();
+    if (soft) refreshSessionDisplay(list);
+    else renderRecord();
+  }
+  // Update round summaries / totals / timeline group titles in place (no DOM rebuild,
+  // so a time input keeps focus while its value is being edited).
+  function refreshSessionDisplay(list) {
+    const byId = {};
+    list.forEach((s, i) => { byId[s.id] = { s, num: i + 1 }; });
+    sessionListEl.querySelectorAll('.session-item').forEach(el => {
+      const info = byId[el.dataset.id];
+      if (!info) return;
+      const sum = el.querySelector('.session-summary');
+      if (sum) sum.textContent = sessionItemSummary(info.s);
+    });
+    updateSessionTotal(list);
+    const logEl = document.getElementById('logList');
+    if (!logEl) return;
+    logEl.querySelectorAll('.log-group[data-session-id]').forEach(g => {
+      const id = g.dataset.sessionId;
+      if (!id) return;
+      const info = byId[id];
+      if (!info) return;
+      const s = info.s;
+      const titleEl = g.querySelector('.log-group-title');
+      if (!titleEl) return;
+      let title = `${info.num}회차`;
+      if (s.start && s.end) title = `${info.num}회차 · ${s.start} – ${s.end} (${formatDuration(sessionMinutes(s))})`;
+      else if (s.start) title = `${info.num}회차 · ${s.start} – 진행 중`;
+      else title = `${info.num}회차 · – ${s.end || ''}`;
+      titleEl.textContent = title;
+      titleEl.classList.toggle('open', !!(s.start && !s.end));
+    });
   }
   function deleteSessionById(id) {
     const list = getSessions(selectedDate);
